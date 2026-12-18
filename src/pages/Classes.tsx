@@ -25,9 +25,11 @@ export default function Classes() {
               <h2 className="text-lg font-semibold text-cloud">
                 {semester.term}
               </h2>
-              <span className="font-mono text-xs text-fog">
-                {semester.courses.reduce((sum, c) => sum + c.credits, 0)} cr
-              </span>
+              {semester.courses.every((c) => c.credits !== undefined) && (
+                <span className="font-mono text-xs text-fog">
+                  {semester.courses.reduce((sum, c) => sum + (c.credits ?? 0), 0)} cr
+                </span>
+              )}
             </div>
 
             <ul className="divide-y divide-line border-y border-line">

@@ -2,36 +2,36 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Soft warm palette — cream paper in light mode, blue-charcoal in dark. */
+/* Clean white palette modeled on matplotlib's default style:
+   white figure, dark text, light gray grid and the tab10 colors
+   with a Tesla red accent and tab:green and tab:orange as highlights). */
 :root {
-  --bg: #f6f3ec;
-  --surface: #fdfbf7;
-  --line: #e5dfd2;
-  --fog: #6f6b60;
-  --fg: #2b2924;
-  --accent: #b8542f;
-  --on-accent: #fff8f4;
-  --sage: #47755f;
-  --gold: #c08a2e;
-  --blob-opacity: 0.5;
+  --bg: #ffffff;
+  --surface: #fafafa;
+  --line: #e3e3e3;
+  --fog: #555555;
+  --fg: #1a1a1a;
+  --accent: #e31937;
+  --on-accent: #ffffff;
+  --sage: #2ca02c;
+  --gold: #ff7f0e;
 }
 
 .dark {
-  --bg: #14161d;
-  --surface: #1c1f29;
-  --line: #2c303c;
-  --fog: #9da0af;
-  --fg: #eceef4;
-  --accent: #ff9068;
-  --on-accent: #2b160d;
-  --sage: #8fc7ad;
-  --gold: #e5c07b;
-  --blob-opacity: 0.28;
+  --bg: #111318;
+  --surface: #181b21;
+  --line: #2a2e36;
+  --fog: #a3a7b0;
+  --fg: #eceff4;
+  --accent: #ff4d5e;
+  --on-accent: #2a0509;
+  --sage: #6cc66c;
+  --gold: #ffa94d;
 }
 
 @theme inline {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-serif: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
 
   --color-ink: var(--bg);
@@ -64,49 +64,22 @@ body {
   color: var(--on-accent);
 }
 
+/* Headings: same sans face as the body, a little heavier and tighter. */
+.font-serif {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
 /* ---- Hero backdrop ------------------------------------------------- */
 
-/* Soft drifting color blobs */
-.blob {
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(90px);
-  opacity: var(--blob-opacity);
-  animation: drift 22s ease-in-out infinite alternate;
-}
-
-@keyframes drift {
-  0% {
-    transform: translate(0, 0) scale(1);
-  }
-  50% {
-    transform: translate(4rem, -2rem) scale(1.15);
-  }
-  100% {
-    transform: translate(-3rem, 2.5rem) scale(0.95);
-  }
-}
-
-/* Faint dot grid that fades toward the bottom */
+/* Light gray plot grid, like matplotlib's grid lines, fading toward the bottom */
 .dot-grid {
-  background-image: radial-gradient(var(--line) 1px, transparent 1px);
-  background-size: 26px 26px;
+  background-image:
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  opacity: 0.6;
   mask-image: linear-gradient(to bottom, black 0%, transparent 85%);
-}
-
-/* Film grain so surfaces don't feel synthetic */
-.grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
-  opacity: 0.05;
-}
-.dark .grain {
-  opacity: 0.08;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .blob {
-    animation: none;
-  }
 }
 
 /* Hide scrollbars on the photo strips without disabling scroll */

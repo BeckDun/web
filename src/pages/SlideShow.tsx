@@ -135,7 +135,6 @@ export default function SlideShow() {
         }`}
       >
         <div aria-hidden className="dot-grid absolute inset-0" />
-        <div aria-hidden className="grain absolute inset-0" />
         <AnimatePresence mode="wait" custom={direction}>
           <motion.div
             key={index}
