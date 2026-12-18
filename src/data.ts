@@ -1,9 +1,9 @@
 export const profile = {
   name: "Beckett Dunlavy",
-  title: "Software Engineer @ Tesla",
+  title: "SI Infra @ Tesla",
   university: "University of New Mexico",
-  bio: "High Performance Computing",
-  education: "Computer Science, University of New Mexico · Graduated December 2026",
+  bio: "HPC and SI Infra",
+  education: "BS in Computer Science, minor in German Language",
   resumePdf: "/Beckett_Dunlavy_Resume.pdf",
   photo: "/images/personal3.jpg",
 };
