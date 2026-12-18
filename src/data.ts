@@ -441,7 +441,7 @@ export const sc26 = {
     {
       name: "Ryan Scherbarth",
       role: "Coach",
-      bio: "Sr. Software Engineer at Tesla (ML & HPC Infra). Led UNM's team at SC23 and SC24, and multiple other HPC competitions.",
+      bio: "Sr. Software Engineer at Nvidia (AI Infra). Led UNM's team at SC23 and SC24, and multiple other HPC competitions.",
       photo: "/images/sc26/Profile-05.jpg",
       url: "https://ryanscherbarth.com",
     },
