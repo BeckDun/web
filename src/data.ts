@@ -2,7 +2,7 @@ export const profile = {
   name: "Beckett Dunlavy",
   title: "SI Infra @ Tesla",
   university: "University of New Mexico",
-  bio: "HPC and SI Infra",
+  bio: "High Performance Computing",
   education: "BS in Computer Science, minor in German Language",
   resumePdf: "/Beckett_Dunlavy_Resume.pdf",
   photo: "/images/personal3.jpg",
