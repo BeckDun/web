@@ -2,7 +2,6 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { events, personalPhotos, profile } from "../data";
 import PhotoCarousel from "../components/PhotoCarousel";
-import SkillBubbles from "../components/SkillBubbles";
 import SocialIcons from "../components/SocialIcons";
 import Timeline from "../components/Timeline";
 
@@ -32,7 +31,6 @@ function Section({
 function HeroBackdrop() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-      <div className="dot-grid absolute inset-0" />
     </div>
   );
 }
@@ -43,7 +41,7 @@ export default function Home() {
       {/* Hero */}
       <div className="relative">
         <HeroBackdrop />
-        <section className="relative mx-auto grid max-w-5xl items-center gap-12 px-6 py-20 sm:py-28 md:grid-cols-[3fr_2fr]">
+        <section className="relative mx-auto grid max-w-5xl items-center gap-12 px-6 py-20 sm:py-28 md:grid-cols-[1fr_1fr]">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -55,7 +53,7 @@ export default function Home() {
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
               </span>
               <span className="font-mono text-xs text-cloud">
-                Software Engineer @ Tesla · starting January 2027
+                SI Infra @ Tesla
               </span>
             </div>
 
@@ -110,14 +108,14 @@ export default function Home() {
             initial={{ opacity: 0, scale: 0.96, rotate: 1.5 }}
             animate={{ opacity: 1, scale: 1, rotate: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="w-full max-w-sm justify-self-center"
+            className="w-full max-w-md justify-self-center md:justify-self-end"
           >
             <div className="relative">
               <div className="absolute -inset-3 rotate-2 rounded-3xl border border-line bg-paper/50" />
               <img
                 src={profile.photo}
                 alt="Beckett Dunlavy"
-                className="relative max-h-[420px] w-full rounded-2xl object-cover shadow-xl shadow-black/10"
+                className="relative max-h-[540px] w-full rounded-2xl object-cover shadow-xl shadow-black/10"
               />
             </div>
 
@@ -148,16 +146,9 @@ export default function Home() {
         </Section>
       </div>
 
-      {/* Skills */}
-      <div className="border-t border-line">
-        <Section id="skills" index="02" title="Skills">
-          <SkillBubbles />
-        </Section>
-      </div>
-
       {/* Events */}
       <div className="border-t border-line">
-        <Section id="events" index="03" title="Events">
+        <Section id="events" index="02" title="Events">
           <div className="space-y-16">
             {events.map((event) => (
               <div key={event.name}>
@@ -208,7 +199,7 @@ export default function Home() {
 
       {/* Photos */}
       <div className="border-t border-line">
-        <Section id="photos" index="04" title="Photos">
+        <Section id="photos" index="03" title="Photos">
           <PhotoCarousel photos={personalPhotos} />
         </Section>
       </div>

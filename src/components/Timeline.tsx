@@ -49,11 +49,6 @@ export default function Timeline() {
             <p className="mt-0.5 text-sm text-fog">
               {job.organization}
               {job.location && ` · ${job.location}`}
-              {job.upcoming && (
-                <span className="ml-2 inline-block rounded-full border border-accent/50 px-2 py-px text-xs text-accent">
-                  Starting January 2027
-                </span>
-              )}
               {job.current && (
                 <span className="ml-2 inline-block rounded-full border border-sage/50 px-2 py-px text-xs text-sage">
                   Current

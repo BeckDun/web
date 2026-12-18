@@ -79,14 +79,6 @@
         }
       }
     </script>
-    <script>
-      // Apply theme before paint to avoid a flash of the wrong mode.
-      (function () {
-        var stored = localStorage.getItem("theme");
-        var dark = stored === "dark";
-        if (dark) document.documentElement.classList.add("dark");
-      })();
-    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

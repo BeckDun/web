@@ -134,7 +134,6 @@ export default function SlideShow() {
           isFullscreen ? "min-h-0 flex-1" : "aspect-[16/10] sm:aspect-[16/9]"
         }`}
       >
-        <div aria-hidden className="dot-grid absolute inset-0" />
         <AnimatePresence mode="wait" custom={direction}>
           <motion.div
             key={index}
