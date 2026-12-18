@@ -1,10 +1,8 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
-
 /* Clean white palette modeled on matplotlib's default style:
-   white figure, dark text, light gray grid and the tab10 colors
-   with a Tesla red accent and tab:green and tab:orange as highlights). */
+   white figure, dark text and the tab10 colors
+   (Tesla red accent, tab:green and tab:orange as highlights). */
 :root {
   --bg: #ffffff;
   --surface: #fafafa;
@@ -15,18 +13,6 @@
   --on-accent: #ffffff;
   --sage: #2ca02c;
   --gold: #ff7f0e;
-}
-
-.dark {
-  --bg: #111318;
-  --surface: #181b21;
-  --line: #2a2e36;
-  --fog: #a3a7b0;
-  --fg: #eceff4;
-  --accent: #ff4d5e;
-  --on-accent: #2a0509;
-  --sage: #6cc66c;
-  --gold: #ffa94d;
 }
 
 @theme inline {
@@ -54,9 +40,6 @@ body {
   color: var(--color-cloud);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  transition:
-    background-color 300ms ease,
-    color 300ms ease;
 }
 
 ::selection {
@@ -68,18 +51,6 @@ body {
 .font-serif {
   font-weight: 600;
   letter-spacing: -0.02em;
-}
-
-/* ---- Hero backdrop ------------------------------------------------- */
-
-/* Light gray plot grid, like matplotlib's grid lines, fading toward the bottom */
-.dot-grid {
-  background-image:
-    linear-gradient(to right, var(--line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
-  background-size: 48px 48px;
-  opacity: 0.6;
-  mask-image: linear-gradient(to bottom, black 0%, transparent 85%);
 }
 
 /* Hide scrollbars on the photo strips without disabling scroll */

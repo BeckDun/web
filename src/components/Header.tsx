@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import ThemeToggle from "./ThemeToggle";
 
 const links = [
   { to: "/", label: "Home" },
@@ -37,11 +36,9 @@ export default function Header() {
           >
             Resume
           </Link>
-          <ThemeToggle />
         </div>
 
         <div className="flex items-center gap-3 md:hidden">
-          <ThemeToggle />
         <button
           type="button"
           className="text-fog"
