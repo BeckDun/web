@@ -7,3 +7,4 @@ dist
 
 # local deploy notes, kept out of the repo
 DEPLOY.md
+dist-ssr
