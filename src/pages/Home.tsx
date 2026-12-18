@@ -47,16 +47,6 @@ export default function Home() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-paper/80 px-3 py-1.5 backdrop-blur">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
-              </span>
-              <span className="font-mono text-xs text-cloud">
-                SI Infra @ Tesla
-              </span>
-            </div>
-
             <h1 className="font-serif text-5xl leading-[1.05] text-cloud sm:text-7xl">
               Beckett
               <br />
