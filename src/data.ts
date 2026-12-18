@@ -1,6 +1,6 @@
 export const profile = {
   name: "Beckett Dunlavy",
-  title: "SWE Intern @ Tesla",
+  title: "Software Engineer @ Tesla",
   university: "University of New Mexico",
   bio: "High Performance Computing",
   resumePdf: "/Beckett_Dunlavy_Resume.pdf",
@@ -37,10 +37,24 @@ export type Job = {
   startDate: string;
   endDate: string;
   current: boolean;
+  /** role that hasn't started yet */
+  upcoming?: boolean;
   responsibilities: string[];
 };
 
 export const experience: Job[] = [
+  {
+    title: "Software Engineer, SI Infrastructure",
+    organization: "Tesla",
+    logoSlug: "tesla",
+    logoUrl: "https://www.tesla.com",
+    location: "",
+    startDate: "January 2027",
+    endDate: "",
+    current: false,
+    upcoming: true,
+    responsibilities: [],
+  },
   {
     title: "Software Engineering Intern",
     organization: "Tesla",
@@ -48,8 +62,8 @@ export const experience: Job[] = [
     logoUrl: "https://www.tesla.com",
     location: "Palo Alto, CA",
     startDate: "May 2026",
-    endDate: "",
-    current: true,
+    endDate: "2026",
+    current: false,
     responsibilities: ["HPC Infrastructure for Tesla Autopilot", "Kubernetes"],
   },
   {
@@ -356,15 +370,15 @@ export const sc26 = {
       labels: ["SC26 Teams Announced"],
       done: true,
     },
-    { date: "Jun-Nov", labels: ["Prepare with team"] },
-    { date: "TBA", labels: ["Benchmarking"] },
-    { date: "Nov 16–18", labels: ["Competition"] },
+    { date: "Jun-Nov", labels: ["Prepare with team"], done: true },
+    { date: "TBA", labels: ["Benchmarking"], done: true },
+    { date: "Nov 16–18", labels: ["Competition"], done: true },
   ] as Sc26TimelineItem[],
   manager: [
     {
       name: "Beckett Dunlavy",
       role: "Team Manager",
-      bio: "Senior - Computer Science, incoming Software Engineer Intern at Tesla (ML & HPC Infra). Competed in indy-SC25 last year.",
+      bio: "Senior - Computer Science. Software Engineering Intern at Tesla in 2026, joining full time as a Software Engineer (SI Infrastructure) in January 2027. Competed in indy-SC25 last year.",
       photo: "/images/sc26/SC26-beckett-dunlavy-headshot.jpeg",
       url: "https://www.linkedin.com/in/beckettd/",
     },
@@ -419,7 +433,7 @@ export const sc26 = {
     {
       name: "Dr. Matthew Fricke",
       role: "Faculty Advisor",
-      bio: "Research Associate Professor at the University of New Mexico, and faculty sponsor of UNM's HPC team since it's founding in 2023.",
+      bio: "Research Associate Professor at the University of New Mexico, and faculty sponsor of UNM's HPC team since its founding in 2023.",
       photo: "/images/sc26/SC26-matthew-fricke-headshot.jpeg",
       url: "https://fricke.uk/",
     },
@@ -445,46 +459,8 @@ export type SlideDeck = {
 
 export const sccConnect = {
   intro:
-    "SCC Connect brings the Student Cluster Competition community together — connecting teams, sharing what we learned competing at IndySCC, and helping new teams get started with high performance computing. More details coming soon.",
-  decks: [
-    {
-      id: "demo",
-      title: "Demo Deck",
-      date: "July 2026",
-      description: "A test slide show to preview the in-browser format.",
-      slides: [
-        {
-          eyebrow: "SCC Connect",
-          title: "Demo Deck",
-          body: "A quick tour of the slide format — arrow keys or the buttons below to navigate.",
-        },
-        {
-          eyebrow: "01 · About",
-          title: "What is SCC Connect?",
-          bullets: [
-            "Connecting Student Cluster Competition teams and mentors",
-            "Sharing lessons learned from IndySCC 25",
-            "Helping new teams get started with HPC",
-          ],
-        },
-        {
-          eyebrow: "02 · Format",
-          title: "Slides live in the browser",
-          body: "Each deck is written in TypeScript and rendered in the same style as the rest of the site — no PDFs, no external embeds, light and dark mode included.",
-        },
-        {
-          eyebrow: "03 · Media",
-          title: "Slides can hold photos too",
-          image: { url: "/images/sc25_1.JPG", alt: "IndySCC 25 team photo" },
-        },
-        {
-          eyebrow: "Fin",
-          title: "Thanks!",
-          body: "Feedback welcome — this is a demo deck, real content coming soon.",
-        },
-      ],
-    },
-  ] satisfies SlideDeck[],
+    "SCC Connect brings the Student Cluster Competition community together — connecting teams, sharing what we learned competing at IndySCC, and helping new teams get started with high performance computing.",
+  decks: [] as SlideDeck[],
 };
 
 export const meet = {

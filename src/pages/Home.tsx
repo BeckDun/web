@@ -32,20 +32,7 @@ function Section({
 function HeroBackdrop() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-      <div
-        className="blob h-[28rem] w-[28rem] -left-24 -top-32"
-        style={{ background: "var(--accent)", animationDelay: "0s" }}
-      />
-      <div
-        className="blob h-[24rem] w-[24rem] right-[-6rem] top-8"
-        style={{ background: "var(--sage)", animationDelay: "-8s", animationDuration: "26s" }}
-      />
-      <div
-        className="blob h-[20rem] w-[20rem] left-1/3 bottom-[-8rem]"
-        style={{ background: "var(--gold)", animationDelay: "-15s", animationDuration: "30s" }}
-      />
       <div className="dot-grid absolute inset-0" />
-      <div className="grain absolute inset-0" />
     </div>
   );
 }
@@ -68,7 +55,7 @@ export default function Home() {
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
               </span>
               <span className="font-mono text-xs text-cloud">
-                SWE Intern @ Tesla — Palo Alto
+                Software Engineer @ Tesla · starting January 2027
               </span>
             </div>
 
