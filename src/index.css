@@ -4,14 +4,14 @@
 
 /* Clean white palette modeled on matplotlib's default style:
    white figure, dark text, light gray grid and the tab10 colors
-   (tab:blue accent, tab:green and tab:orange as highlights). */
+   with a Tesla red accent and tab:green and tab:orange as highlights). */
 :root {
   --bg: #ffffff;
   --surface: #fafafa;
   --line: #e3e3e3;
   --fog: #555555;
   --fg: #1a1a1a;
-  --accent: #1f77b4;
+  --accent: #e31937;
   --on-accent: #ffffff;
   --sage: #2ca02c;
   --gold: #ff7f0e;
@@ -23,8 +23,8 @@
   --line: #2a2e36;
   --fog: #a3a7b0;
   --fg: #eceff4;
-  --accent: #5aa9e6;
-  --on-accent: #0b1a26;
+  --accent: #ff4d5e;
+  --on-accent: #2a0509;
   --sage: #6cc66c;
   --gold: #ffa94d;
 }
