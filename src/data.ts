@@ -400,7 +400,7 @@ export const sc26 = {
     {
       name: "Beckett Dunlavy",
       role: "Team Manager",
-      bio: "Computer Science, UNM (graduated December 2026). Software Engineering Intern at Tesla in 2026, joining full time as a Software Engineer (SI Infrastructure) in January 2027. Competed in indy-SC25 last year.",
+      bio: "Computer Science, UNM (graduated December 2026). Software Engineer (SI Infrastructure) at Tesla. Competed in indy-SC25 last year.",
       photo: "/images/sc26/SC26-beckett-dunlavy-headshot.jpeg",
       url: "https://www.linkedin.com/in/beckettd/",
     },
