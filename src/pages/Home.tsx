@@ -69,6 +69,8 @@ export default function Home() {
               {profile.title}
               <br />
               {profile.bio}
+              <br />
+              <span className="text-base">{profile.education}</span>
             </p>
 
             <div className="mt-9 flex flex-wrap items-center gap-4">
@@ -175,19 +177,29 @@ export default function Home() {
                     <span>
                       {event.description} · {event.location}
                     </span>
-                    {event.url && (
-                      <a
-                        href={event.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-cloud underline-offset-4 hover:underline"
-                      >
-                        Learn more →
-                      </a>
-                    )}
+                    <span className="flex flex-wrap gap-4">
+                      {event.link && (
+                        <Link
+                          to={event.link}
+                          className="text-accent underline-offset-4 hover:underline"
+                        >
+                          Team page →
+                        </Link>
+                      )}
+                      {event.url && (
+                        <a
+                          href={event.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-cloud underline-offset-4 hover:underline"
+                        >
+                          Learn more →
+                        </a>
+                      )}
+                    </span>
                   </div>
                 </div>
-                <PhotoCarousel photos={event.photos} />
+                {event.photos.length > 0 && <PhotoCarousel photos={event.photos} />}
               </div>
             ))}
           </div>

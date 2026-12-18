@@ -3,6 +3,7 @@ export const profile = {
   title: "Software Engineer @ Tesla",
   university: "University of New Mexico",
   bio: "High Performance Computing",
+  education: "Computer Science, University of New Mexico · Graduated December 2026",
   resumePdf: "/Beckett_Dunlavy_Resume.pdf",
   photo: "/images/personal3.jpg",
 };
@@ -62,7 +63,7 @@ export const experience: Job[] = [
     logoUrl: "https://www.tesla.com",
     location: "Palo Alto, CA",
     startDate: "May 2026",
-    endDate: "2026",
+    endDate: "December 2026",
     current: false,
     responsibilities: ["HPC Infrastructure for Tesla Autopilot", "Kubernetes"],
   },
@@ -182,10 +183,23 @@ export type Event = {
   location: string;
   description: string;
   url?: string;
+  /** internal route for events with their own page */
+  link?: string;
   photos: { url: string; alt: string }[];
 };
 
 export const events: Event[] = [
+  {
+    name: "SC 26",
+    fullName:
+      "International Conference for High Performance Computing, Networking, Storage and Analysis",
+    date: "November 2026",
+    location: "Chicago, IL",
+    description: "SCC Connect · Team Manager for Team UNM",
+    url: "https://sc26.supercomputing.org/students/scc-connect/",
+    link: "/sc26",
+    photos: [],
+  },
   {
     name: "SC 25",
     fullName:
@@ -213,7 +227,8 @@ export const personalPhotos = [
 export type Course = {
   code: string;
   name: string;
-  credits: number;
+  /** leave out when unknown */
+  credits?: number;
 };
 
 export type Semester = {
@@ -222,6 +237,13 @@ export type Semester = {
 };
 
 export const semesters: Semester[] = [
+  {
+    term: "Fall 2026",
+    courses: [
+      { code: "CS 481", name: "Operating Systems" },
+      { code: "BIOL 2101", name: "Molecules to Cells" },
+    ],
+  },
   {
     term: "Spring 2026",
     courses: [
@@ -378,7 +400,7 @@ export const sc26 = {
     {
       name: "Beckett Dunlavy",
       role: "Team Manager",
-      bio: "Senior - Computer Science. Software Engineering Intern at Tesla in 2026, joining full time as a Software Engineer (SI Infrastructure) in January 2027. Competed in indy-SC25 last year.",
+      bio: "Computer Science, UNM (graduated December 2026). Software Engineering Intern at Tesla in 2026, joining full time as a Software Engineer (SI Infrastructure) in January 2027. Competed in indy-SC25 last year.",
       photo: "/images/sc26/SC26-beckett-dunlavy-headshot.jpeg",
       url: "https://www.linkedin.com/in/beckettd/",
     },
