@@ -39,3 +39,58 @@ jobs:
         run: |
           rsync -az --delete -e "ssh -i ~/.ssh/deploy_key" \
             dist/ "${{ secrets.DROPLET_USER }}@${{ secrets.DROPLET_HOST }}:/var/www/beckettdunlavy.com/"
+
+  # The workout app (workout.beckettdunlavy.com): build, test and copy it to the
+  # droplet, then restart its service. Paths come from repository variables.
+  workout:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: workout
+    steps:
+      - name: Check settings
+        env:
+          APP_DIR: ${{ vars.WORKOUT_APP_DIR }}
+          SERVICE: ${{ vars.WORKOUT_SERVICE }}
+        run: |
+          if [ -z "$APP_DIR" ] || [ -z "$SERVICE" ]; then
+            echo "::error::Add the WORKOUT_APP_DIR and WORKOUT_SERVICE repository variables (Settings > Secrets and variables > Actions > Variables)."
+            exit 1
+          fi
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: workout/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.DROPLET_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "${{ secrets.DROPLET_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Publish to droplet and restart
+        env:
+          APP_DIR: ${{ vars.WORKOUT_APP_DIR }}
+          SERVICE: ${{ vars.WORKOUT_SERVICE }}
+          TARGET: ${{ secrets.DROPLET_USER }}@${{ secrets.DROPLET_HOST }}
+        run: |
+          ssh -i ~/.ssh/deploy_key "$TARGET" "mkdir -p '$APP_DIR/web'"
+          rsync -az -e "ssh -i ~/.ssh/deploy_key" dist/server.mjs "$TARGET:$APP_DIR/server.mjs"
+          rsync -az --delete -e "ssh -i ~/.ssh/deploy_key" dist/web/ "$TARGET:$APP_DIR/web/"
+          ssh -i ~/.ssh/deploy_key "$TARGET" "sudo /usr/bin/systemctl restart '$SERVICE'"
