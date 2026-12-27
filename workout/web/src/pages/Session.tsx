@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api, ApiError, type Exercise } from "../lib/api";
 import { useAuth, usePerson } from "../lib/auth";
-import { fmt, niceDate } from "../lib/format";
+import { fmt, niceDate, today } from "../lib/format";
 import { Alert, Button, Card, Dot, Input, TextArea } from "../components/ui";
 import { target } from "./Workouts";
 
@@ -25,6 +25,7 @@ export default function Session() {
   const [rows, setRows] = useState<Record<number, Row[]>>({});
   const [notes, setNotes] = useState("");
   const [msg, setMsg] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
+  const [moveDate, setMoveDate] = useState("");
 
   const load = useCallback(async () => {
     const det = await api<Detail>("GET", `/schedule/${id}`);
@@ -50,6 +51,20 @@ export default function Session() {
   const mine = d.logs.find((l) => l.userId === user!.id);
   const others = d.assignees.filter((u) => u !== user!.id);
   const canDelete = user!.role === "admin" || d.createdBy === user!.id;
+  // Same rule as dragging on the calendar: nobody has logged it yet.
+  const canMove = d.logs.length === 0 && (canDelete || assigned);
+
+  async function move() {
+    setMsg(null);
+    try {
+      await api("PATCH", `/schedule/${d!.id}`, { date: moveDate });
+      setMoveDate("");
+      setMsg({ tone: "ok", text: `Moved to ${niceDate(moveDate, { weekday: "long", month: "long", day: "numeric" })}.` });
+      load();
+    } catch (e) {
+      setMsg({ tone: "error", text: e instanceof ApiError && e.message !== e.code ? e.message : "Couldn't move it." });
+    }
+  }
 
   const setRow = (eid: number, i: number, patch: Partial<Row>) =>
     setRows((r) => ({ ...r, [eid]: r[eid].map((x, j) => (j === i ? { ...x, ...patch } : x)) }));
@@ -102,7 +117,15 @@ export default function Session() {
           </div>
           {d.description && <p className="mt-2 max-w-2xl text-sm text-soft">{d.description}</p>}
         </div>
-        {canDelete && <Button variant="danger" onClick={remove}>Remove from calendar</Button>}
+        <div className="flex flex-wrap items-center gap-2">
+          {canMove && (
+            <>
+              <Input type="date" min={today()} value={moveDate} onChange={(e) => setMoveDate(e.target.value)} className="!w-auto" aria-label="Move to day" />
+              <Button variant="ghost" onClick={move} disabled={!moveDate || moveDate < today()}>Move</Button>
+            </>
+          )}
+          {canDelete && <Button variant="danger" onClick={remove}>Remove from calendar</Button>}
+        </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_340px]">

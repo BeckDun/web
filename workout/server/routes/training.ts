@@ -43,6 +43,11 @@ const LogBody = z.object({
     .max(400),
 });
 
+function validDate(date: string): boolean {
+  const d = new Date(`${date}T12:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === date;
+}
+
 function addDays(date: string, days: number): string {
   const d = new Date(`${date}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + days);
@@ -185,6 +190,28 @@ export function trainingRoutes(db: DB) {
       return out;
     });
     res.status(201).json({ ids });
+  });
+
+  // Move a scheduled workout to another day (drag and drop on the calendar).
+  // Only to today or later, only before anyone has logged it, and only by the
+  // admin, whoever scheduled it, or someone it's scheduled for.
+  r.patch("/schedule/:id", (req, res) => {
+    const s = db.prepare("SELECT * FROM scheduled WHERE id = ?").get(Number(req.params.id)) as Record<string, any> | undefined;
+    if (!s) return res.status(404).json({ error: "not_found" });
+    const p = z.object({ date: Date_ }).safeParse(req.body);
+    if (!p.success || !validDate(p.data.date)) return res.status(400).json({ error: "invalid_request" });
+    const assigned = !!db.prepare("SELECT 1 FROM scheduled_assignees WHERE scheduled_id = ? AND user_id = ?").get(s.id, req.user!.id);
+    if (!canEdit(req, s.created_by) && !assigned) return res.status(403).json({ error: "forbidden" });
+    // The browser blocks past days in the person's own time zone; the server allows
+    // one day of slack because it can't know that zone.
+    if (p.data.date < addDays(new Date().toISOString().slice(0, 10), -1)) {
+      return res.status(400).json({ error: "past_date", message: "Workouts can only be moved to today or a later day." });
+    }
+    if (db.prepare("SELECT 1 FROM logs WHERE scheduled_id = ?").get(s.id)) {
+      return res.status(409).json({ error: "has_logs", message: "This workout already has a log, so it stays on its day." });
+    }
+    db.prepare("UPDATE scheduled SET date = ? WHERE id = ?").run(p.data.date, s.id);
+    res.json({ ok: true });
   });
 
   r.delete("/schedule/:id", (req, res) => {

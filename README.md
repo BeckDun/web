@@ -23,5 +23,5 @@ site on a GitHub-hosted runner and rsyncs `dist/` to the server over SSH.
 
 ## Workout tracker
 
-`workout/` holds a separate private app for workout.beckettdunlavy.com, with its own build,
-tests and deploy workflow. See [`workout/README.md`](workout/README.md).
+`workout/` holds a separate private app for workout.beckettdunlavy.com. The Deploy workflow
+builds, tests and deploys it alongside the main site. See [`workout/README.md`](workout/README.md).

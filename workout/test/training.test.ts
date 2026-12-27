@@ -76,3 +76,34 @@ test("input is validated", async () => {
   assert.equal((await beckett.req("POST", "/api/schedule", { workoutId: 1, date: "tomorrow", assignees: [bId] })).status, 400);
   assert.equal((await beckett.req("POST", "/api/workouts", { name: "x", exercises: [{ name: "y", kind: "strength", targetWeight: -5 }] })).status, 400);
 });
+
+test("a scheduled workout can be moved to a future day, but not to the past or after it's logged", async () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const plus = (n: number) => {
+    const d = new Date(`${today}T12:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  };
+  const w = await beckett.req("POST", "/api/workouts", { name: "Movable", exercises: [{ name: "Row", kind: "cardio" }] });
+  const sch = await beckett.req("POST", "/api/schedule", { workoutId: w.json.id, date: plus(2), assignees: [bId, aId] });
+  const sid = sch.json.ids[0];
+
+  // The other person it's scheduled for can move it forward.
+  assert.equal((await alex.req("PATCH", `/api/schedule/${sid}`, { date: plus(5) })).status, 200);
+  assert.equal((await alex.req("GET", `/api/schedule/${sid}`)).json.date, plus(5));
+
+  // Not into the past, and not to an impossible date.
+  const past = await beckett.req("PATCH", `/api/schedule/${sid}`, { date: plus(-3) });
+  assert.equal(past.status, 400);
+  assert.equal(past.json.error, "past_date");
+  assert.equal((await beckett.req("PATCH", `/api/schedule/${sid}`, { date: "2027-02-31" })).status, 400);
+
+  // Someone it isn't scheduled for, who didn't create it and isn't admin, can't move it.
+  const solo = await beckett.req("POST", "/api/schedule", { workoutId: w.json.id, date: plus(3), assignees: [bId] });
+  assert.equal((await alex.req("PATCH", `/api/schedule/${solo.json.ids[0]}`, { date: plus(4) })).status, 403);
+
+  // Once anyone has logged it, it stays put.
+  await beckett.req("PUT", `/api/schedule/${sid}/log`, { completed: false, entries: [] });
+  const logged = await beckett.req("PATCH", `/api/schedule/${sid}`, { date: plus(6) });
+  assert.equal(logged.status, 409);
+});

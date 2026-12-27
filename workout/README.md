@@ -2,7 +2,7 @@
 
 Private workout log for two people at **workout.beckettdunlavy.com**: schedule workouts, log sets
 and cardio, and compare progress. Lives beside the main site in this repo but builds and deploys
-separately (the main site's build ignores this folder).
+separately: the main site's build ignores this folder, and the Deploy workflow has its own job for it.
 
 - **Server:** Node 22 + Express, SQLite (`node:sqlite`), bundled to one file (`dist/server.mjs`).
 - **Web:** Vite + React + Tailwind, served by the same server, same origin.
