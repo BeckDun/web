@@ -48,6 +48,9 @@ jobs:
       run:
         working-directory: workout
     steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
       - name: Check settings
         env:
           APP_DIR: ${{ vars.WORKOUT_APP_DIR }}
@@ -57,9 +60,6 @@ jobs:
             echo "::error::Add the WORKOUT_APP_DIR and WORKOUT_SERVICE repository variables (Settings > Secrets and variables > Actions > Variables)."
             exit 1
           fi
-
-      - name: Checkout code
-        uses: actions/checkout@v4
 
       - name: Set up Node
         uses: actions/setup-node@v4
