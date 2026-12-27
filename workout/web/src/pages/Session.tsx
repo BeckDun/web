@@ -18,7 +18,7 @@ const emptyRow = (): Row => ({ weight: "", reps: "", minutes: "", distance: "" }
 
 export default function Session() {
   const { id } = useParams();
-  const { user } = useAuth();
+  const { user, people } = useAuth();
   const person = usePerson();
   const nav = useNavigate();
   const [d, setD] = useState<Detail | null>(null);
@@ -53,6 +53,20 @@ export default function Session() {
   const canDelete = user!.role === "admin" || d.createdBy === user!.id;
   // Same rule as dragging on the calendar: nobody has logged it yet.
   const canMove = d.logs.length === 0 && (canDelete || assigned);
+  // Same people who can move it can change who it's for.
+  const canChangePeople = canDelete || assigned;
+
+  async function togglePerson(uid: number) {
+    const next = d!.assignees.includes(uid) ? d!.assignees.filter((x) => x !== uid) : [...d!.assignees, uid];
+    if (next.length === 0) return;
+    setMsg(null);
+    try {
+      await api("PUT", `/schedule/${d!.id}/assignees`, { assignees: next });
+      load();
+    } catch (e) {
+      setMsg({ tone: "error", text: e instanceof ApiError && e.message !== e.code ? e.message : "Couldn't change who's doing it." });
+    }
+  }
 
   async function move() {
     setMsg(null);
@@ -108,12 +122,42 @@ export default function Session() {
           <h1 className="mt-1 text-2xl font-semibold tracking-tight">{d.name}</h1>
           <div className="mt-1 flex items-center gap-3 text-sm text-muted">
             <span>{niceDate(d.date, { weekday: "long", month: "long", day: "numeric" })}</span>
-            <span className="flex items-center gap-1.5">
-              {d.assignees.map((u) => {
-                const p = person(u);
-                return p ? <span key={u} className="flex items-center gap-1"><Dot color={p.color} size={7} />{p.displayName}</span> : null;
-              })}
-            </span>
+            {canChangePeople ? (
+              <span className="flex items-center gap-1.5">
+                {people.map((p) => {
+                  const on = d.assignees.includes(p.id);
+                  const locked = on && (d.assignees.length === 1 || d.logs.some((l) => l.userId === p.id));
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => togglePerson(p.id)}
+                      disabled={locked}
+                      title={
+                        on
+                          ? locked
+                            ? d.assignees.length === 1
+                              ? "At least one person has to be on it"
+                              : "Already logged, so they stay on it"
+                            : `Take ${p.id === user!.id ? "yourself" : p.displayName} off this workout`
+                          : `Add ${p.id === user!.id ? "yourself" : p.displayName} to this workout`
+                      }
+                      className={`flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs transition disabled:cursor-not-allowed ${on ? "border-neutral-500 bg-panel-2 text-white" : "border-dashed border-line text-muted hover:border-neutral-500 hover:text-white"}`}
+                    >
+                      <Dot color={p.color} size={7} hollow={!on} />
+                      {on ? p.displayName : `+ ${p.displayName}`}
+                    </button>
+                  );
+                })}
+              </span>
+            ) : (
+              <span className="flex items-center gap-1.5">
+                {d.assignees.map((u) => {
+                  const p = person(u);
+                  return p ? <span key={u} className="flex items-center gap-1"><Dot color={p.color} size={7} />{p.displayName}</span> : null;
+                })}
+              </span>
+            )}
           </div>
           {d.description && <p className="mt-2 max-w-2xl text-sm text-soft">{d.description}</p>}
         </div>
