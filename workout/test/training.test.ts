@@ -107,3 +107,26 @@ test("a scheduled workout can be moved to a future day, but not to the past or a
   const logged = await beckett.req("PATCH", `/api/schedule/${sid}`, { date: plus(6) });
   assert.equal(logged.status, 409);
 });
+
+test("the other person can be added to or taken off a scheduled workout", async () => {
+  const w = await beckett.req("POST", "/api/workouts", { name: "Shared later", exercises: [{ name: "Squat", kind: "strength" }] });
+  const sch = await beckett.req("POST", "/api/schedule", { workoutId: w.json.id, date: "2027-03-01", assignees: [bId] });
+  const sid = sch.json.ids[0];
+
+  // Alex isn't on it and didn't create it, so Alex can't change it yet.
+  assert.equal((await alex.req("PUT", `/api/schedule/${sid}/assignees`, { assignees: [bId, aId] })).status, 403);
+
+  // Beckett adds Alex; now Alex can log it.
+  assert.equal((await beckett.req("PUT", `/api/schedule/${sid}/assignees`, { assignees: [bId, aId] })).status, 200);
+  assert.deepEqual((await alex.req("GET", `/api/schedule/${sid}`)).json.assignees.sort(), [bId, aId].sort());
+  assert.equal((await alex.req("PUT", `/api/schedule/${sid}/log`, { completed: false, entries: [] })).status, 200);
+
+  // Alex has a log now, so Alex can't be taken off; Beckett (no log) can be.
+  const r = await beckett.req("PUT", `/api/schedule/${sid}/assignees`, { assignees: [bId] });
+  assert.equal(r.status, 409);
+  assert.equal((await alex.req("PUT", `/api/schedule/${sid}/assignees`, { assignees: [aId] })).status, 200);
+  assert.deepEqual((await beckett.req("GET", `/api/schedule/${sid}`)).json.assignees, [aId]);
+
+  // Nobody left isn't allowed.
+  assert.equal((await alex.req("PUT", `/api/schedule/${sid}/assignees`, { assignees: [] })).status, 400);
+});

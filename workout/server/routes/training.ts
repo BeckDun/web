@@ -214,6 +214,32 @@ export function trainingRoutes(db: DB) {
     res.json({ ok: true });
   });
 
+  // Change who a scheduled workout is for: add or take away the other person.
+  // Allowed for the admin, whoever scheduled it, or someone it's scheduled for.
+  // Someone who has already logged it can't be taken off, so their history stays.
+  r.put("/schedule/:id/assignees", (req, res) => {
+    const s = db.prepare("SELECT * FROM scheduled WHERE id = ?").get(Number(req.params.id)) as Record<string, any> | undefined;
+    if (!s) return res.status(404).json({ error: "not_found" });
+    const p = z.object({ assignees: z.array(z.number().int().positive()).min(1).max(2) }).safeParse(req.body);
+    if (!p.success) return res.status(400).json({ error: "invalid_request", message: "Pick at least one person." });
+    const current = (db.prepare("SELECT user_id FROM scheduled_assignees WHERE scheduled_id = ?").all(s.id) as { user_id: number }[]).map(
+      (a) => a.user_id,
+    );
+    if (!canEdit(req, s.created_by) && !current.includes(req.user!.id)) return res.status(403).json({ error: "forbidden" });
+    const next = [...new Set(p.data.assignees)];
+    const valid = new Set((db.prepare("SELECT id FROM users WHERE disabled = 0").all() as { id: number }[]).map((u) => u.id));
+    if (!next.every((id) => valid.has(id))) return res.status(400).json({ error: "invalid_assignee" });
+    const logged = (db.prepare("SELECT user_id FROM logs WHERE scheduled_id = ?").all(s.id) as { user_id: number }[]).map((l) => l.user_id);
+    if (logged.some((id) => !next.includes(id))) {
+      return res.status(409).json({ error: "has_logs", message: "Someone who already logged this workout can't be taken off it." });
+    }
+    tx(db, () => {
+      db.prepare("DELETE FROM scheduled_assignees WHERE scheduled_id = ?").run(s.id);
+      for (const id of next) db.prepare("INSERT INTO scheduled_assignees (scheduled_id, user_id) VALUES (?, ?)").run(s.id, id);
+    });
+    res.json({ ok: true, assignees: next });
+  });
+
   r.delete("/schedule/:id", (req, res) => {
     const s = db.prepare("SELECT * FROM scheduled WHERE id = ?").get(Number(req.params.id)) as Record<string, any> | undefined;
     if (!s) return res.status(404).json({ error: "not_found" });
