@@ -10,6 +10,10 @@ updates:
   schedule:
     interval: weekly
   open-pull-requests-limit: 5
+  # Major upgrades of the workout app are done by hand; only minor and patch updates here.
+  ignore:
+    - dependency-name: "*"
+      update-types: ["version-update:semver-major"]
 - package-ecosystem: github-actions
   directory: "/"
   schedule:
