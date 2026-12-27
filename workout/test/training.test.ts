@@ -1,0 +1,78 @@
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { Client, addUser, startServer } from "./helpers.ts";
+
+let s: Awaited<ReturnType<typeof startServer>>;
+let beckett: Client, alex: Client, bId: number, aId: number;
+before(async () => {
+  s = await startServer();
+  bId = await addUser(s.db, "beckett", "correct horse battery", "admin");
+  aId = await addUser(s.db, "alex", "lifting is fun 2027");
+  beckett = new Client(s.base);
+  alex = new Client(s.base);
+  await beckett.login("beckett", "correct horse battery");
+  await alex.login("alex", "lifting is fun 2027");
+});
+after(() => s.close());
+
+test("create, schedule, log and see metrics for both people", async () => {
+  const w = await beckett.req("POST", "/api/workouts", {
+    name: "Push day",
+    exercises: [
+      { name: "Bench press", kind: "strength", targetSets: 3, targetReps: 5, targetWeight: 185 },
+      { name: "Treadmill", kind: "cardio", targetMinutes: 20 },
+    ],
+  });
+  assert.equal(w.status, 201);
+  const sch = await beckett.req("POST", "/api/schedule", { workoutId: w.json.id, date: "2026-12-28", assignees: [bId, aId], repeatWeeks: 1 });
+  assert.equal(sch.status, 201);
+  assert.equal(sch.json.ids.length, 2);
+  const sid = sch.json.ids[0];
+  const detail = await alex.req("GET", `/api/schedule/${sid}`);
+  const [bench, tread] = detail.json.exercises;
+
+  const r1 = await beckett.req("PUT", `/api/schedule/${sid}/log`, {
+    completed: true,
+    entries: [
+      { exerciseId: bench.id, setNumber: 1, weight: 185, reps: 5 },
+      { exerciseId: bench.id, setNumber: 2, weight: 185, reps: 5 },
+      { exerciseId: tread.id, setNumber: 1, minutes: 20, distance: 2 },
+    ],
+  });
+  assert.equal(r1.status, 200);
+  await alex.req("PUT", `/api/schedule/${sid}/log`, {
+    completed: true, entries: [{ exerciseId: bench.id, setNumber: 1, weight: 135, reps: 8 }],
+  });
+
+  const m = await alex.req("GET", "/api/metrics");
+  const b = m.json.people.find((p: any) => p.id === bId);
+  const a = m.json.people.find((p: any) => p.id === aId);
+  assert.equal(b.totals.volume, 185 * 5 * 2);
+  assert.equal(b.totals.cardioMinutes, 20);
+  assert.equal(a.totals.volume, 135 * 8);
+  assert.equal(b.prs[0].exercise, "Bench press");
+
+  const cal = await alex.req("GET", "/api/schedule?from=2026-12-01&to=2027-01-31");
+  assert.equal(cal.json.length, 2);
+  assert.equal(cal.json[0].assignees.every((x: any) => x.completed), true);
+  assert.equal(cal.json[1].date, "2027-01-04");
+});
+
+test("you can only log your own workout, and only if it's assigned to you", async () => {
+  const w = await beckett.req("POST", "/api/workouts", { name: "Solo", exercises: [{ name: "Row", kind: "cardio" }] });
+  const sch = await beckett.req("POST", "/api/schedule", { workoutId: w.json.id, date: "2026-12-29", assignees: [bId] });
+  const r = await alex.req("PUT", `/api/schedule/${sch.json.ids[0]}/log`, { completed: true, entries: [] });
+  assert.equal(r.status, 403);
+});
+
+test("a member can't edit or delete the other person's workouts", async () => {
+  const w = await beckett.req("POST", "/api/workouts", { name: "Mine", exercises: [{ name: "Deadlift", kind: "strength" }] });
+  assert.equal((await alex.req("DELETE", `/api/workouts/${w.json.id}`)).status, 403);
+  assert.equal((await alex.req("PUT", `/api/workouts/${w.json.id}`, { name: "x", exercises: [{ name: "y", kind: "cardio" }] })).status, 403);
+});
+
+test("input is validated", async () => {
+  assert.equal((await beckett.req("POST", "/api/workouts", { name: "", exercises: [] })).status, 400);
+  assert.equal((await beckett.req("POST", "/api/schedule", { workoutId: 1, date: "tomorrow", assignees: [bId] })).status, 400);
+  assert.equal((await beckett.req("POST", "/api/workouts", { name: "x", exercises: [{ name: "y", kind: "strength", targetWeight: -5 }] })).status, 400);
+});
