@@ -20,3 +20,8 @@ npm run build   # type-checks and outputs static files to dist/
 Merges to `main` trigger `.github/workflows/deploy.yml`, which builds the
 site on a GitHub-hosted runner and rsyncs `dist/` to the server over SSH.
 `scripts/deploy.sh` does the same thing by hand from a clone on the server.
+
+## Workout tracker
+
+`workout/` holds a separate private app for workout.beckettdunlavy.com, with its own build,
+tests and deploy workflow. See [`workout/README.md`](workout/README.md).
