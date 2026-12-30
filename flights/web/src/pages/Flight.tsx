@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { airport } from "../../../shared/airports.ts";
 import { minTurnMinutes } from "../../../shared/predict.ts";
 import type { Endpoint, FaaProgram, FlightDetail, FlightEvent, FlightSnapshot } from "../../../shared/types.ts";
-import { RouteMap } from "../components/RouteMap";
+import { LiveMap, planeAt } from "../components/LiveMap";
 import { Card, CardTitle, Dot, Pill, Spinner } from "../components/ui";
 import { api } from "../lib/api";
 import { PHASE, RISK, best, clock, dayLabel, headline, lateBy, minutes, relative, tzAbbr } from "../lib/format";
@@ -84,6 +84,16 @@ function Forecast({ d }: { d: FlightDetail }) {
         Inbound's own estimate: the airline's posted time, the plane flying in plus about {minTurnMinutes(f.aircraftType)} min to turn it around, and FAA programs at both airports.
       </p>
     </Card>
+  );
+}
+
+function MapLegend({ d }: { d: FlightDetail }) {
+  if (!d.inbound) return null;
+  return (
+    <span className="flex gap-3 text-xs text-muted">
+      <span className="flex items-center gap-1.5"><Dot className="bg-blue" />{d.flight!.ident}</span>
+      <span className="flex items-center gap-1.5"><Dot className="bg-orange" />Your plane</span>
+    </span>
   );
 }
 
@@ -251,18 +261,26 @@ export default function FlightPage() {
 
       {d.prediction && d.prediction.risk !== "done" && <Forecast d={d} />}
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <YourPlane d={d} />
-        <Card>
-          <CardTitle>Route</CardTitle>
-          <RouteMap flight={f} inbound={d.inbound} />
-          {f.position && (
-            <p className="num border-t border-line px-4 py-2 text-xs text-muted">
-              {Math.round(f.position.altitudeFt).toLocaleString()} ft · {Math.round(f.position.groundspeedKt)} kt · {Math.round((f.progress ?? 0) * 100)}% of the way
-            </p>
-          )}
-        </Card>
-      </div>
+      <Card className="overflow-hidden">
+        <CardTitle right={<MapLegend d={d} />}>{planeAt(f) ? "Where it is now" : "Route"}</CardTitle>
+        <LiveMap
+          legs={[
+            ...(d.inbound ? [{ flight: d.inbound, color: "#ff7f0e", label: `Your plane, ${d.inbound.ident}` }] : []),
+            { flight: f, color: "#1f77b4", label: f.ident },
+          ]}
+        />
+        <p className="num border-t border-line px-4 py-2 text-xs text-muted">
+          {f.position && f.phase === "airborne"
+            ? `${Math.round(f.position.altitudeFt).toLocaleString()} ft · ${Math.round(f.position.groundspeedKt)} kt · ${Math.round((f.progress ?? 0) * 100)}% of the way · position ${relative(f.position.at)}`
+            : d.inbound && planeAt(d.inbound)
+              ? `Your plane is in the air as ${d.inbound.ident}, ${minutes(Math.max(0, (Date.parse(best(d.inbound.destination) ?? "") - Date.now()) / 60_000))} from ${f.origin.airport}.`
+              : f.phase === "scheduled"
+                ? "The plane shows here once it's in the air."
+                : PHASE[f.phase]}
+        </p>
+      </Card>
+
+      <YourPlane d={d} />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>

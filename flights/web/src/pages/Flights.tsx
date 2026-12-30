@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { parseIdent } from "../../../shared/airlines.ts";
 import { airport } from "../../../shared/airports.ts";
 import type { FlightDetail, FlightSnapshot, TrackedFlight } from "../../../shared/types.ts";
-import { Card, Spinner } from "../components/ui";
+import { LiveMap, planeAt, type MapLeg } from "../components/LiveMap";
+import { Card, CardTitle, Spinner } from "../components/ui";
 import { api } from "../lib/api";
 import { best, clock, dayLabel, headline, lateBy } from "../lib/format";
 
@@ -129,8 +130,22 @@ export default function FlightsPage() {
   const upcoming = rows.filter((r) => !done(r)).sort((a, b) => when(a).localeCompare(when(b)));
   const past = rows.filter(done);
 
+  // Everything of yours in the air right now: your flights, and planes flying in to operate them.
+  const inAir: MapLeg[] = [];
+  for (const r of upcoming) {
+    if (r.flight && planeAt(r.flight)) inAir.push({ flight: r.flight, color: "#1f77b4", label: r.flight.ident });
+    const inb = r.detail.inbound;
+    if (r.flight && inb && planeAt(inb) && !planeAt(r.flight)) inAir.push({ flight: inb, color: "#ff7f0e", label: `Plane for ${r.flight.ident}` });
+  }
+
   return (
     <div className="space-y-6">
+      {inAir.length > 0 && (
+        <Card className="overflow-hidden">
+          <CardTitle right={<span className="text-xs text-muted">{inAir.length} in the air</span>}>Live map</CardTitle>
+          <LiveMap legs={inAir} height={300} />
+        </Card>
+      )}
       <AddFlight onAdded={load} />
       <div>
         <h1 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">Coming up</h1>

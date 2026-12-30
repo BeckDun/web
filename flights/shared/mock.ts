@@ -2,6 +2,7 @@
 // always shows one flight about to leave, one in the air, one tomorrow and one done.
 // None of this is real: flight numbers, tails and gates are invented for the preview.
 import { AIRPORTS } from "./airports.ts";
+import { along as gcAlong, bearing } from "./geo.ts";
 import type { Endpoint, FaaProgram, FlightEvent, FlightSnapshot, Phase, Position } from "./types.ts";
 
 const MIN = 60_000;
@@ -40,10 +41,8 @@ function arrivalEndpoint(airport: string, sched: number, est: number | null, act
 
 function along(from: string, to: string, f: number, now: number, alt: number, gs: number): Position {
   const a = AIRPORTS[from], b = AIRPORTS[to];
-  const lat = a.lat + (b.lat - a.lat) * f;
-  const lon = a.lon + (b.lon - a.lon) * f;
-  const heading = (Math.atan2(b.lon - a.lon, b.lat - a.lat) * 180) / Math.PI;
-  return { lat, lon, altitudeFt: alt, groundspeedKt: gs, heading: (heading + 360) % 360, at: iso(now) };
+  const p = gcAlong(a, b, f);
+  return { lat: p.lat, lon: p.lon, altitudeFt: alt, groundspeedKt: gs, heading: bearing(p, gcAlong(a, b, Math.min(1, f + 0.01))), at: iso(now) };
 }
 
 function snap(p: {
