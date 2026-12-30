@@ -3,7 +3,7 @@
 import { parseIdent } from "../shared/airlines.ts";
 import { mockWorld } from "../shared/mock.ts";
 import { predict } from "../shared/predict.ts";
-import { InvalidIdent, programsFor, type FlightService } from "../shared/service.ts";
+import { InvalidIdent, programsFor, type FlightService, type MapConfig } from "../shared/service.ts";
 import type { FaaProgram, FlightDetail, FlightSnapshot, SourceStatus } from "../shared/types.ts";
 import type { AeroDataBox, ScheduleInfo } from "./aerodatabox.ts";
 import type { Config } from "./config.ts";
@@ -196,6 +196,10 @@ export class LiveService implements FlightService {
 
   async programs() {
     return this.allPrograms();
+  }
+
+  async mapConfig(): Promise<MapConfig> {
+    return this.cfg.map;
   }
 
   async status(): Promise<SourceStatus> {

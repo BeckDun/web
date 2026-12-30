@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { parseIdent } from "../../../shared/airlines.ts";
 import { airport } from "../../../shared/airports.ts";
 import type { FlightDetail, FlightSnapshot, TrackedFlight } from "../../../shared/types.ts";
-import { LiveMap, planeAt, type MapLeg } from "../components/LiveMap";
+import { FlightMap } from "../components/FlightMap";
+import { planeAt, type MapLeg } from "../components/LiveMap";
 import { Card, CardTitle, Spinner } from "../components/ui";
 import { api } from "../lib/api";
 import { best, clock, dayLabel, headline, lateBy } from "../lib/format";
@@ -143,7 +144,7 @@ export default function FlightsPage() {
       {inAir.length > 0 && (
         <Card className="overflow-hidden">
           <CardTitle right={<span className="text-xs text-muted">{inAir.length} in the air</span>}>Live map</CardTitle>
-          <LiveMap legs={inAir} height={300} />
+          <FlightMap legs={inAir} height={320} />
         </Card>
       )}
       <AddFlight onAdded={load} />

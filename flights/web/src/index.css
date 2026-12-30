@@ -30,3 +30,6 @@ body {
   background-size: 24px 24px;
   background-position: -1px -1px;
 }
+
+/* Labels on the Google map: readable over roads and terrain. */
+.inbound-map-label, .inbound-airport-label { text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; }

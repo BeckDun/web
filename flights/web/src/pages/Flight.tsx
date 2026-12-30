@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { airport } from "../../../shared/airports.ts";
 import { minTurnMinutes } from "../../../shared/predict.ts";
 import type { Endpoint, FaaProgram, FlightDetail, FlightEvent, FlightSnapshot } from "../../../shared/types.ts";
-import { LiveMap, planeAt } from "../components/LiveMap";
+import { FlightMap } from "../components/FlightMap";
+import { planeAt } from "../components/LiveMap";
 import { Card, CardTitle, Dot, Pill, Spinner } from "../components/ui";
 import { api } from "../lib/api";
 import { PHASE, RISK, best, clock, dayLabel, headline, lateBy, minutes, relative, tzAbbr } from "../lib/format";
@@ -263,7 +264,7 @@ export default function FlightPage() {
 
       <Card className="overflow-hidden">
         <CardTitle right={<MapLegend d={d} />}>{planeAt(f) ? "Where it is now" : "Route"}</CardTitle>
-        <LiveMap
+        <FlightMap
           legs={[
             ...(d.inbound ? [{ flight: d.inbound, color: "#ff7f0e", label: `Your plane, ${d.inbound.ident}` }] : []),
             { flight: f, color: "#1f77b4", label: f.ident },

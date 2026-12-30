@@ -6,7 +6,7 @@ import { feature, mesh } from "topojson-client";
 import { useMemo } from "react";
 import us from "us-atlas/states-10m.json";
 import { airport } from "../../../shared/airports.ts";
-import { along, routeLine, type LatLon } from "../../../shared/geo.ts";
+import { along, bearing, routeLine, type LatLon } from "../../../shared/geo.ts";
 import type { FlightSnapshot } from "../../../shared/types.ts";
 
 const topo = us as any;
@@ -27,6 +27,22 @@ export function planeAt(f: FlightSnapshot): LatLon | null {
   if (!a || !b) return null;
   if (f.phase === "airborne") return along(a, b, f.progress ?? 0.5);
   return null;
+}
+
+/** What to draw for one leg: the part flown, the part ahead, and the plane with its heading. */
+export function legGeometry(f: FlightSnapshot) {
+  const a = airport(f.origin.airport), b = airport(f.destination.airport);
+  if (!a || !b) return null;
+  const plane = planeAt(f);
+  const done = f.phase === "landed" || f.phase === "arrived";
+  return {
+    from: a,
+    to: b,
+    flown: plane ? routeLine(a, plane, 48) : done ? routeLine(a, b, 48) : [],
+    ahead: plane ? routeLine(plane, b, 48) : done ? [] : routeLine(a, b, 48),
+    plane,
+    heading: plane ? (f.position && f.phase === "airborne" && f.position.heading ? f.position.heading : bearing(plane, b)) : 0,
+  };
 }
 
 const line = (pts: LatLon[]) => ({ type: "LineString" as const, coordinates: pts.map((p) => [p.lon, p.lat]) });

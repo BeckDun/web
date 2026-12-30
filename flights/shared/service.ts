@@ -12,7 +12,11 @@ export interface FlightService {
   detail(id: number): Promise<FlightDetail | null>;
   programs(): Promise<FaaProgram[]>;
   status(): Promise<SourceStatus>;
+  /** Which street map to draw under the flight path, and its browser key. */
+  mapConfig(): Promise<MapConfig>;
 }
+
+export type MapConfig = { provider: "google"; key: string } | { provider: "apple"; key: string } | { provider: "none" };
 
 export class InvalidIdent extends Error {}
 
@@ -77,6 +81,10 @@ export class MockService implements FlightService {
 
   async programs() {
     return mockWorld(this.clock()).programs;
+  }
+
+  async mapConfig(): Promise<MapConfig> {
+    return { provider: "none" };
   }
 
   async status(): Promise<SourceStatus> {

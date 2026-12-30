@@ -24,6 +24,7 @@ class HttpService implements FlightService {
   detail = (id: number) => call<any>("GET", `/flights/${id}`).catch((e) => (e.message === "not_found" ? null : Promise.reject(e)));
   programs = () => call<any>("GET", "/airports");
   status = () => call<any>("GET", "/status");
+  mapConfig = () => call<any>("GET", "/map").catch(() => ({ provider: "none" as const }));
 }
 
 export const DEMO = import.meta.env.VITE_DEMO === "1";

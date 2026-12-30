@@ -13,6 +13,13 @@ export interface Config {
   gates: { provider: "aerodatabox"; key: string } | null;
   /** FAA airport status feed: "live" (free, no key), "mock" or "off". */
   faaStatus: "live" | "mock" | "off";
+  /**
+   * The street map under the flight path. Google needs a browser API key locked to
+   * this site's address; Apple needs a MapKit JS token locked to it. Neither key is
+   * secret in the way a password is (the browser has to see it), but both stay
+   * out of the repo and are only handed to a browser that has unlocked the site.
+   */
+  map: { provider: "google"; key: string } | { provider: "apple"; key: string } | { provider: "none" };
   /** scrypt hash of the one passphrase that opens the site (see README). */
   passphraseHash: string | null;
   sessionSecret: string | null;
@@ -37,6 +44,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const gates = env.FLIGHTS_AERODATABOX_KEY ? { provider: "aerodatabox" as const, key: env.FLIGHTS_AERODATABOX_KEY } : null;
   if (source === "aerodatabox" && !gates) throw new Error("FLIGHTS_AERODATABOX_KEY must be set when FLIGHTS_SOURCE=aerodatabox");
   const faa = env.FLIGHTS_FAA_STATUS;
+  const wanted = env.FLIGHTS_MAP_PROVIDER ?? (env.FLIGHTS_GOOGLE_MAPS_KEY ? "google" : env.FLIGHTS_MAPKIT_TOKEN ? "apple" : "none");
+  const map: Config["map"] =
+    wanted === "google" ? { provider: "google", key: need(env, "FLIGHTS_GOOGLE_MAPS_KEY") } : wanted === "apple" ? { provider: "apple", key: need(env, "FLIGHTS_MAPKIT_TOKEN") } : { provider: "none" };
   const passphraseHash = env.FLIGHTS_PASSPHRASE_HASH ?? null;
   const sessionSecret = env.FLIGHTS_SESSION_SECRET ?? null;
   if (production && (!passphraseHash || !sessionSecret || sessionSecret.length < 32)) {
@@ -51,6 +61,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     source,
     swim,
     gates,
+    map,
     faaStatus: faa === "off" || faa === "mock" ? faa : source === "mock" ? "mock" : "live",
     passphraseHash,
     sessionSecret,

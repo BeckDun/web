@@ -1,5 +1,5 @@
 import express, { type Request, type Response, type NextFunction } from "express";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { z } from "zod";
 import { InvalidIdent, type FlightService } from "../shared/service.ts";
@@ -62,6 +62,7 @@ export function createApp(service: FlightService, cfg: Config) {
     await service.remove(Number(req.params.id));
     res.status(204).end();
   });
+  api.get("/map", (_req, res) => res.json(cfg.map));
   api.get("/airports", async (_req, res) => res.json(await service.programs()));
   api.get("/status", async (_req, res) => res.json(await service.status()));
   api.use((_req, res) => res.status(404).json({ error: "not_found" }));
@@ -69,12 +70,16 @@ export function createApp(service: FlightService, cfg: Config) {
 
   if (cfg.staticDir && existsSync(cfg.staticDir)) {
     const dir = resolve(cfg.staticDir);
+    // index.html gets this response's nonce on its scripts, which the CSP requires.
+    const html = readFileSync(join(dir, "index.html"), "utf8");
+    const page = (_req: Request, res: Response) => {
+      res.set("Cache-Control", "no-cache");
+      res.type("html").send(html.replace(/<script /g, `<script nonce="${res.locals.nonce}" `));
+    };
+    app.get(["/", "/index.html"], page);
     app.use("/assets", express.static(join(dir, "assets"), { immutable: true, maxAge: "365d", index: false, fallthrough: false }));
     app.use(express.static(dir, { index: false, maxAge: "1h" }));
-    app.get(/.*/, (_req, res) => {
-      res.set("Cache-Control", "no-cache");
-      res.sendFile(join(dir, "index.html"));
-    });
+    app.get(/.*/, page);
   }
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {

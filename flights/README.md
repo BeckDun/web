@@ -50,6 +50,25 @@ because there is no SCDS subscription yet. After subscribing, save one real mess
 and adjust the patterns if needed. The Solace client that SCDS uses (`solclientjs`) is published
 under Solace's own license, so it is installed on the server only, not listed in `package.json`.
 
+## The map
+
+The flight page shows the route and the live plane on Google Maps or Apple Maps, whichever key the
+server has (`components/FlightMap.tsx`). The route is drawn as the great-circle path: the part flown
+solid, the rest dashed, with the plane at its latest position and the inbound plane in orange.
+
+- **Google Maps:** a browser API key for the Maps JavaScript API, restricted to the site's address.
+  Dynamic Maps is in Google's Essentials tier: 10,000 free map loads a month, then $7 per 1,000.
+  Google requires a Cloud project with billing set up for production use.
+- **Apple Maps:** a MapKit JS token, domain-restricted, made in an Apple Developer account. MapKit JS
+  includes 250,000 map views and 25,000 service calls a day per Apple Developer Program membership.
+
+The key only reaches a browser that has unlocked the site, and the page's content security policy
+adds just that provider's hosts (from Google's strict CSP guide; for Apple, its MapKit hosts). The
+map library runs in the browser, so the provider sees which area of the map is viewed and when.
+Without a key, and in the static preview, the page uses a built-in outline map (US states from
+us-atlas) that needs no outside service. The Google and Apple code follows their documentation and
+has not been run with a real key yet.
+
 ## The forecast
 
 `shared/predict.ts` works out when the flight is most likely to leave: the later of the posted
@@ -66,6 +85,7 @@ Everything comes from environment variables, so nothing secret is in this reposi
 | `FLIGHTS_SOURCE` | `mock` (default, made-up flights), `swim` (FAA stream) or `aerodatabox` (AeroDataBox alone) |
 | `FLIGHTS_SWIM_URL`, `FLIGHTS_SWIM_VPN`, `FLIGHTS_SWIM_USER`, `FLIGHTS_SWIM_PASSWORD`, `FLIGHTS_SWIM_QUEUE` | SCDS connection details from the FAA's SWIFT portal |
 | `FLIGHTS_AERODATABOX_KEY` | RapidAPI key for AeroDataBox; `FLIGHTS_AERODATABOX_MONTHLY_LIMIT` caps calls (default 90) |
+| `FLIGHTS_GOOGLE_MAPS_KEY` or `FLIGHTS_MAPKIT_TOKEN` | Street map under the flight path; `FLIGHTS_MAP_PROVIDER` (`google`, `apple`, `none`) picks one if both are set |
 | `FLIGHTS_FAA_STATUS` | `live` (default with `swim`), `mock` or `off` |
 | `FLIGHTS_PASSPHRASE_HASH`, `FLIGHTS_SESSION_SECRET` | The passphrase lock; required in production (`npm run hash-passphrase`) |
 | `FLIGHTS_PUBLIC_ORIGIN`, `FLIGHTS_DB_PATH`, `FLIGHTS_STATIC_DIR`, `FLIGHTS_PORT` | Server basics |
