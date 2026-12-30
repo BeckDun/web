@@ -1,0 +1,77 @@
+# Inbound
+
+A personal flight tracker for a subdomain of beckettdunlavy.com. Add a flight number and a date,
+and Inbound follows it: gate and runway times, delays, the airplane flying in to operate it, its own
+departure forecast and FAA delay programs at both airports.
+
+Lives beside the main site in this repo but builds and deploys on its own, like `workout/`.
+
+- **Server:** Node 22 + Express, SQLite (`node:sqlite`), bundled to one file (`dist/server.mjs`).
+- **Web:** Vite + React + Tailwind, served by the same server.
+- **Preview:** `npm run build:demo` builds a static copy that runs on made-up flights in the browser.
+
+## Where the data comes from
+
+| What | Source | Cost |
+| --- | --- | --- |
+| Flight plans, takeoff and landing times, position, cancellations | FAA SWIM, SFDPS feed, through the SWIM Cloud Distribution Service (SCDS) | Free, needs an approved SCDS subscription |
+| Airport ground stops, ground delay programs, general delays | FAA airport status feed (nasstatus.faa.gov) | Free, no key |
+| Timetable, gates, terminals, baggage claim, tail number a day ahead | AeroDataBox (optional) | Free plan: 400 units a month, non-commercial, attribution |
+
+FAA data has no gates or baggage claims; those only come from airline-sourced data, hence the
+optional AeroDataBox key.
+
+### How the stream is kept small
+
+SFDPS carries every IFR flight in US airspace. For each message, `server/stream.ts` reads only the
+callsign and the tail number and drops the message unless it belongs to a tracked flight or to the
+airplane that will fly one. Only kept messages are parsed and saved, and saved data older than a
+week is deleted. The Sources page shows how many messages came in and how many were kept.
+
+The inbound plane is found by tail number: once a tracked flight's tail is known (from its FAA
+flight plan, or a day ahead from AeroDataBox), any flight by that tail heading into your departure
+airport is kept and shown as "Where's your plane".
+
+### Not checked against live data yet
+
+`server/sfdps.ts` was written from the FAA's SFDPS consumer manual, not from captured messages,
+because there is no SCDS subscription yet. After subscribing, save one real message of each kind
+(flight plan, departure, track, arrival, cancellation) into `test/fixtures/`, point the tests at them
+and adjust the patterns if needed. The Solace client that SCDS uses (`solclientjs`) is published
+under Solace's own license, so it is installed on the server only, not listed in `package.json`.
+
+## The forecast
+
+`shared/predict.ts` works out when the flight is most likely to leave: the later of the posted
+departure time and the inbound plane's gate arrival plus a minimum turn (40 min for narrowbodies,
+30 for regional jets, 75 for widebodies), then FAA holds: a ground stop at the origin, a ground
+delay program at the destination, posted departure delays at the origin.
+
+## Configuration
+
+Everything comes from environment variables, so nothing secret is in this repository.
+
+| Variable | Meaning |
+| --- | --- |
+| `FLIGHTS_SOURCE` | `mock` (default, made-up flights) or `swim` |
+| `FLIGHTS_SWIM_URL`, `FLIGHTS_SWIM_VPN`, `FLIGHTS_SWIM_USER`, `FLIGHTS_SWIM_PASSWORD`, `FLIGHTS_SWIM_QUEUE` | SCDS connection details from the FAA's SWIFT portal |
+| `FLIGHTS_AERODATABOX_KEY` | Optional; `FLIGHTS_AERODATABOX_MONTHLY_LIMIT` caps calls (default 350) |
+| `FLIGHTS_FAA_STATUS` | `live` (default with `swim`), `mock` or `off` |
+| `FLIGHTS_PASSPHRASE_HASH`, `FLIGHTS_SESSION_SECRET` | The passphrase lock; required in production (`npm run hash-passphrase`) |
+| `FLIGHTS_PUBLIC_ORIGIN`, `FLIGHTS_DB_PATH`, `FLIGHTS_STATIC_DIR`, `FLIGHTS_PORT` | Server basics |
+
+The site stays behind a passphrase: the free data plans are for personal use.
+
+## Develop
+
+```bash
+npm ci
+npm run dev:server   # API on 127.0.0.1:8788 with made-up flights
+npm run dev:web      # http://localhost:5174
+npm test
+npm run build        # dist/server.mjs + dist/web
+npm run build:demo   # dist/demo, a static preview
+```
+
+Server setup notes are kept out of this public repository. Deploying is off until the
+`FLIGHTS_DEPLOY_ENABLED` repository variable is set to `true`.

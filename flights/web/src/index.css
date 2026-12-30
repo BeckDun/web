@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+/* A plain white look with matplotlib's classic palette, to match beckettdunlavy.com. */
+@theme {
+  --color-ink: #1a1a1a;
+  --color-muted: #6b6b6b;
+  --color-faint: #9a9a9a;
+  --color-line: #e4e4e4;
+  --color-panel: #fafafa;
+  --color-blue: #1f77b4;
+  --color-orange: #ff7f0e;
+  --color-green: #2ca02c;
+  --color-red: #d62728;
+  --color-purple: #9467bd;
+  --color-gray: #7f7f7f;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+html, body, #root { min-height: 100%; }
+body {
+  background: #fff;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+.num { font-variant-numeric: tabular-nums; }
+.grid-bg {
+  background-image: linear-gradient(var(--color-line) 1px, transparent 1px), linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: -1px -1px;
+}
