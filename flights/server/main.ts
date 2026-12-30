@@ -29,14 +29,18 @@ if (cfg.source === "mock") {
   console.log("[flights] demo data (FLIGHTS_SOURCE=mock)");
 } else {
   const store = new Store(openDb(cfg.dbPath));
-  const filter = new StreamFilter(store);
-  const status: SwimStatus = { connected: false, lastMessageAt: null, error: null };
-  await startSwim(cfg.swim!, filter, status);
+  let filter: StreamFilter | null = null;
+  let status: SwimStatus | null = null;
+  if (cfg.source === "swim") {
+    filter = new StreamFilter(store);
+    status = { connected: false, lastMessageAt: null, error: null };
+    await startSwim(cfg.swim!, filter, status);
+  }
   setInterval(() => {
-    filter.refreshWatchList();
+    filter?.refreshWatchList();
     store.prune();
   }, 5 * 60_000).unref();
-  const gates = cfg.gates ? new AeroDataBox(cfg.gates.key, store, Number(process.env.FLIGHTS_AERODATABOX_MONTHLY_LIMIT ?? 350)) : null;
+  const gates = cfg.gates ? new AeroDataBox(cfg.gates.key, store, Number(process.env.FLIGHTS_AERODATABOX_MONTHLY_LIMIT ?? 90)) : null;
   service = new LiveService(cfg, store, filter, status, cfg.faaStatus === "live" ? new FaaStatusFeed() : null, gates);
 }
 

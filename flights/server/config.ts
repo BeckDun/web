@@ -6,8 +6,8 @@ export interface Config {
   dbPath: string;
   publicOrigin: string;
   production: boolean;
-  /** "mock" for the preview, "swim" for the FAA stream. */
-  source: "mock" | "swim";
+  /** "mock" for the preview, "swim" for the FAA stream, "aerodatabox" for AeroDataBox alone (before the FAA subscription is approved). */
+  source: "mock" | "swim" | "aerodatabox";
   swim: { url: string; vpn: string; user: string; password: string; queue: string } | null;
   /** Optional schedule and gate source; FAA data has no gates or baggage claims. */
   gates: { provider: "aerodatabox"; key: string } | null;
@@ -23,7 +23,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const production = env.NODE_ENV === "production";
   const publicOrigin = env.FLIGHTS_PUBLIC_ORIGIN ?? (production ? "" : "http://localhost:5174");
   if (production && !publicOrigin.startsWith("https://")) throw new Error("FLIGHTS_PUBLIC_ORIGIN must be an https:// origin in production");
-  const source = env.FLIGHTS_SOURCE === "swim" ? "swim" : "mock";
+  const source = env.FLIGHTS_SOURCE === "swim" ? "swim" : env.FLIGHTS_SOURCE === "aerodatabox" ? "aerodatabox" : "mock";
   const swim =
     source === "swim"
       ? {
@@ -35,6 +35,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
         }
       : null;
   const gates = env.FLIGHTS_AERODATABOX_KEY ? { provider: "aerodatabox" as const, key: env.FLIGHTS_AERODATABOX_KEY } : null;
+  if (source === "aerodatabox" && !gates) throw new Error("FLIGHTS_AERODATABOX_KEY must be set when FLIGHTS_SOURCE=aerodatabox");
   const faa = env.FLIGHTS_FAA_STATUS;
   const passphraseHash = env.FLIGHTS_PASSPHRASE_HASH ?? null;
   const sessionSecret = env.FLIGHTS_SESSION_SECRET ?? null;

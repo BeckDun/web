@@ -82,7 +82,7 @@ export class MockService implements FlightService {
   async status(): Promise<SourceStatus> {
     return {
       flights: { name: "Demo data", live: false, detail: "Made-up flights. The FAA stream (SWIM SFDPS) plugs in here once the FAA account is set up." },
-      gates: { name: "Demo data", live: false, detail: "Gates and baggage claim aren't in FAA data. An optional schedule source fills them in." },
+      gates: { name: "Demo data", live: false, detail: "Gates and baggage claims aren't in FAA data. AeroDataBox fills them in, plus the tail number a day ahead." },
       faa: { name: "Demo data", live: false, detail: "On the server this is the FAA's free airport status feed." },
       stream: { received: 1_284_903, kept: 412, since: new Date(this.clock() - 6 * 3_600_000).toISOString() },
     };

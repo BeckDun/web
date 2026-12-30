@@ -16,10 +16,20 @@ Lives beside the main site in this repo but builds and deploys on its own, like 
 | --- | --- | --- |
 | Flight plans, takeoff and landing times, position, cancellations | FAA SWIM, SFDPS feed, through the SWIM Cloud Distribution Service (SCDS) | Free, needs an approved SCDS subscription |
 | Airport ground stops, ground delay programs, general delays | FAA airport status feed (nasstatus.faa.gov) | Free, no key |
-| Timetable, gates, terminals, baggage claim, tail number a day ahead | AeroDataBox (optional) | Free plan: 400 units a month, non-commercial, attribution |
+| Timetable, gates, terminals, baggage claim, tail number a day ahead, the plane's earlier legs | AeroDataBox | Free plan on RapidAPI: 400 units a month, non-commercial, attribution |
 
-FAA data has no gates or baggage claims; those only come from airline-sourced data, hence the
-optional AeroDataBox key.
+FAA data has no gates or baggage claims; those only come from airline-sourced data, hence
+AeroDataBox. With its key set, Inbound also:
+
+- learns the tail number about a day ahead and looks up that airplane's legs for the day, so
+  "Where's your plane" works before the FAA flight plan is filed (or with no FAA stream at all);
+- records gate changes, baggage claims, moved departure times and cancellations on the timeline;
+- can run on its own with `FLIGHTS_SOURCE=aerodatabox` while the FAA subscription is pending.
+
+Each flight is looked up only when you open it, at most every 30 minutes (every 10 within 3 hours
+of departure), and calls stop at `FLIGHTS_AERODATABOX_MONTHLY_LIMIT` (90 by default) so the free
+plan isn't exceeded. The field mapping in `server/aerodatabox.ts` follows AeroDataBox's documented
+flight contract; check it against the first real answer.
 
 ### How the stream is kept small
 
@@ -53,9 +63,9 @@ Everything comes from environment variables, so nothing secret is in this reposi
 
 | Variable | Meaning |
 | --- | --- |
-| `FLIGHTS_SOURCE` | `mock` (default, made-up flights) or `swim` |
+| `FLIGHTS_SOURCE` | `mock` (default, made-up flights), `swim` (FAA stream) or `aerodatabox` (AeroDataBox alone) |
 | `FLIGHTS_SWIM_URL`, `FLIGHTS_SWIM_VPN`, `FLIGHTS_SWIM_USER`, `FLIGHTS_SWIM_PASSWORD`, `FLIGHTS_SWIM_QUEUE` | SCDS connection details from the FAA's SWIFT portal |
-| `FLIGHTS_AERODATABOX_KEY` | Optional; `FLIGHTS_AERODATABOX_MONTHLY_LIMIT` caps calls (default 350) |
+| `FLIGHTS_AERODATABOX_KEY` | RapidAPI key for AeroDataBox; `FLIGHTS_AERODATABOX_MONTHLY_LIMIT` caps calls (default 90) |
 | `FLIGHTS_FAA_STATUS` | `live` (default with `swim`), `mock` or `off` |
 | `FLIGHTS_PASSPHRASE_HASH`, `FLIGHTS_SESSION_SECRET` | The passphrase lock; required in production (`npm run hash-passphrase`) |
 | `FLIGHTS_PUBLIC_ORIGIN`, `FLIGHTS_DB_PATH`, `FLIGHTS_STATIC_DIR`, `FLIGHTS_PORT` | Server basics |

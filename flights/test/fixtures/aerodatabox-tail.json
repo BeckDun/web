@@ -1,0 +1,5 @@
+[
+{"number":"WN 905","callSign":"SWA905","status":"Arrived","departure":{"airport":{"icao":"KLAS","iata":"LAS"},"scheduledTime":{"utc":"2026-12-30 13:00Z"},"revisedTime":{"utc":"2026-12-30 13:02Z"}},"arrival":{"airport":{"icao":"KPHX","iata":"PHX"},"scheduledTime":{"utc":"2026-12-30 14:05Z"},"revisedTime":{"utc":"2026-12-30 14:01Z"}},"aircraft":{"reg":"N8817L","model":"Boeing 737 MAX 8"}},
+{"number":"WN 1440","callSign":"SWA1440","status":"EnRoute","departure":{"airport":{"icao":"KPHX","iata":"PHX"},"scheduledTime":{"utc":"2026-12-30 15:20Z"},"revisedTime":{"utc":"2026-12-30 16:04Z"},"gate":"C9"},"arrival":{"airport":{"icao":"KABQ","iata":"ABQ"},"scheduledTime":{"utc":"2026-12-30 16:55Z"},"revisedTime":{"utc":"2026-12-30 17:44Z"},"gate":"A7"},"aircraft":{"reg":"N8817L","model":"Boeing 737 MAX 8"}},
+{"number":"WN 2187","callSign":"SWA2187","status":"Expected","departure":{"airport":{"icao":"KABQ","iata":"ABQ"},"scheduledTime":{"utc":"2026-12-30 18:00Z"},"revisedTime":{"utc":"2026-12-30 18:00Z"},"gate":"A7"},"arrival":{"airport":{"icao":"KDEN","iata":"DEN"},"scheduledTime":{"utc":"2026-12-30 19:25Z"}},"aircraft":{"reg":"N8817L","model":"Boeing 737 MAX 8"}}
+]
