@@ -43,18 +43,18 @@ export default function SourcesPage() {
       {s.stream && (
         <Card>
           <CardTitle right={<span className="text-xs text-muted">since {relative(s.stream.since)}</span>}>FAA stream</CardTitle>
-          <div className="grid grid-cols-3 gap-4 p-4">
+          <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-3 sm:gap-4">
             <div>
               <div className="text-xs text-muted">Messages in</div>
-              <div className="num text-2xl font-semibold">{s.stream.received.toLocaleString()}</div>
+              <div className="num text-xl font-semibold break-all sm:text-2xl">{s.stream.received.toLocaleString()}</div>
             </div>
             <div>
               <div className="text-xs text-muted">Kept for your flights</div>
-              <div className="num text-2xl font-semibold text-blue">{s.stream.kept.toLocaleString()}</div>
+              <div className="num text-xl font-semibold text-blue break-all sm:text-2xl">{s.stream.kept.toLocaleString()}</div>
             </div>
             <div>
               <div className="text-xs text-muted">Dropped</div>
-              <div className="num text-2xl font-semibold">{(100 - kept * 100).toFixed(2)}%</div>
+              <div className="num text-xl font-semibold sm:text-2xl">{(100 - kept * 100).toFixed(2)}%</div>
             </div>
           </div>
           <div className="mx-4 mb-4 h-2 overflow-hidden rounded-full bg-line">

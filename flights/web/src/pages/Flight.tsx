@@ -226,12 +226,22 @@ export default function FlightPage() {
   }
 
   if (!f) {
+    // Also how a mistyped flight number gets removed, so it keeps the back link and Stop tracking.
     return (
-      <Card className="p-6 text-sm">
-        <h1 className="text-xl font-semibold">{d.tracked.ident}</h1>
-        <p className="mt-1 text-muted">{dayLabel(d.tracked.date)}</p>
-        <p className="mt-4">No data on this flight yet. The FAA stream picks it up once its flight plan is filed, usually a few hours before departure.</p>
-      </Card>
+      <div className="space-y-4">
+        <Link to="/" className="text-sm text-blue">← Flights</Link>
+        <Card className="p-6 text-sm">
+          <h1 className="text-xl font-semibold">{d.tracked.ident}</h1>
+          <p className="mt-1 text-muted">
+            {dayLabel(d.tracked.date)}
+            {d.tracked.note ? ` · ${d.tracked.note}` : ""}
+          </p>
+          <p className="mt-4">No data on this flight yet. It shows up once the airline's schedule or the FAA flight plan has it, usually a day to a few hours before departure. If the number or date is wrong, stop tracking it and add it again.</p>
+        </Card>
+        <div className="flex justify-end">
+          <button onClick={stop} className="rounded-md border border-line px-3 py-1.5 text-sm text-ink hover:border-red hover:text-red">Stop tracking</button>
+        </div>
+      </div>
     );
   }
 
