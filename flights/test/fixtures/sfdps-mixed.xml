@@ -1,0 +1,19 @@
+<ns5:MessageCollection xmlns:ns5="us:gov:dot:faa:atm:tfm:flightdata">
+  <message>
+    <flight centre="ZAB" source="FH" system="ATL" timestamp="2026-12-30T16:00:00Z">
+      <aircraftDescription aircraftType="B38M" registration="N8817L"/>
+      <arrival arrivalPoint="KDEN"><runwayTime><estimated time="2026-12-30T19:30:00Z"/></runwayTime></arrival>
+      <departure departurePoint="KABQ"><runwayTime><estimated time="2026-12-30T18:10:00Z"/></runwayTime></departure>
+      <flightIdentification aircraftIdentification="SWA2187" computerId="412"/>
+      <flightStatus fdpsFlightStatus="PROPOSED"/>
+    </flight>
+  </message>
+  <message>
+    <flight centre="ZLA" source="TH" system="ATL" timestamp="2026-12-30T16:00:05Z">
+      <arrival arrivalPoint="KSFO"/>
+      <departure departurePoint="KLAX"/>
+      <enRoute><position positionTime="2026-12-30T16:00:05Z"><position><location><pos>35.1 -119.2</pos></location></position><altitude uom="FEET">31000</altitude><actualSpeed><surveillance uom="KNOTS">420</surveillance></actualSpeed></position></enRoute>
+      <flightIdentification aircraftIdentification="UAL900" computerId="221"/>
+    </flight>
+  </message>
+</ns5:MessageCollection>

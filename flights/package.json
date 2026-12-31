@@ -1,0 +1,41 @@
+{
+  "name": "beckettdunlavy-flights",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev:server": "FLIGHTS_DB_PATH=./data/dev.db node --disable-warning=ExperimentalWarning --watch server/main.ts",
+    "dev:web": "vite",
+    "build": "tsc -p tsconfig.json && vite build && node scripts/bundle-server.mjs",
+    "build:demo": "VITE_DEMO=1 vite build --outDir ../dist/demo --base ./",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.ts",
+    "hash-passphrase": "node --disable-warning=ExperimentalWarning server/main.ts hash-passphrase"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/d3-geo": "^3.1.1",
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/topojson-client": "^3.1.5",
+    "@vitejs/plugin-react": "^4.7.0",
+    "d3-geo": "^3.1.2",
+    "esbuild": "^0.28.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8",
+    "tailwindcss": "^4.3.5",
+    "topojson-client": "^3.1.0",
+    "typescript": "^5.9.3",
+    "us-atlas": "^3.0.1",
+    "vite": "^6.4.6"
+  }
+}

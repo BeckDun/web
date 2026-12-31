@@ -1,0 +1,19 @@
+<ns5:MessageCollection xmlns:ns5="us:gov:dot:faa:atm:tfm:flightdata">
+  <message>
+    <flight centre="ZAB" source="DH" system="ATL" timestamp="2026-12-30T16:05:00Z">
+      <aircraftDescription aircraftType="B38M" registration="N8817L"/>
+      <arrival arrivalPoint="KABQ"><runwayTime><estimated time="2026-12-30T17:40:00Z"/></runwayTime></arrival>
+      <departure departurePoint="KPHX"><runwayTime><actual time="2026-12-30T16:04:00Z"/></runwayTime></departure>
+      <flightIdentification aircraftIdentification="SWA1440" computerId="388"/>
+    </flight>
+  </message>
+  <message>
+    <flight centre="ZAB" source="TH" system="ATL" timestamp="2026-12-30T16:30:00Z">
+      <aircraftDescription registration="N8817L"/>
+      <arrival arrivalPoint="KABQ"><runwayTime><estimated time="2026-12-30T17:52:00Z"/></runwayTime></arrival>
+      <departure departurePoint="KPHX"/>
+      <enRoute><position positionTime="2026-12-30T16:30:00Z"><position><location><pos>34.4 -109.8</pos></location></position><altitude uom="FEET">34000</altitude><actualSpeed><surveillance uom="KNOTS">452</surveillance></actualSpeed></position></enRoute>
+      <flightIdentification aircraftIdentification="SWA1440" computerId="388"/>
+    </flight>
+  </message>
+</ns5:MessageCollection>

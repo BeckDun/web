@@ -94,3 +94,49 @@ jobs:
           rsync -az -e "ssh -i ~/.ssh/deploy_key" dist/server.mjs "$TARGET:$APP_DIR/server.mjs"
           rsync -az --delete -e "ssh -i ~/.ssh/deploy_key" dist/web/ "$TARGET:$APP_DIR/web/"
           ssh -i ~/.ssh/deploy_key "$TARGET" "sudo /usr/bin/systemctl restart '$SERVICE'"
+
+  # The flight tracker (Inbound). Off until the FLIGHTS_DEPLOY_ENABLED repository
+  # variable is "true", so merging this doesn't touch the server.
+  flights:
+    if: vars.FLIGHTS_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: flights/package-lock.json
+
+      - name: Install, test and build
+        working-directory: flights
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.DROPLET_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "${{ secrets.DROPLET_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Publish to droplet and restart
+        working-directory: flights
+        env:
+          APP_DIR: ${{ vars.FLIGHTS_APP_DIR }}
+          SERVICE: ${{ vars.FLIGHTS_SERVICE }}
+          TARGET: ${{ secrets.DROPLET_USER }}@${{ secrets.DROPLET_HOST }}
+        run: |
+          if [ -z "$APP_DIR" ] || [ -z "$SERVICE" ]; then
+            echo "::error::Add the FLIGHTS_APP_DIR and FLIGHTS_SERVICE repository variables."
+            exit 1
+          fi
+          ssh -i ~/.ssh/deploy_key "$TARGET" "mkdir -p '$APP_DIR/web'"
+          rsync -az -e "ssh -i ~/.ssh/deploy_key" dist/server.mjs "$TARGET:$APP_DIR/server.mjs"
+          rsync -az --delete -e "ssh -i ~/.ssh/deploy_key" dist/web/ "$TARGET:$APP_DIR/web/"
+          ssh -i ~/.ssh/deploy_key "$TARGET" "sudo /usr/bin/systemctl restart '$SERVICE'"
