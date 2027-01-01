@@ -24,7 +24,9 @@ const ScheduleBody = z.object({
   workoutId: z.number().int().positive(),
   date: Date_,
   assignees: z.array(z.number().int().positive()).min(1).max(2),
-  repeatWeeks: z.number().int().min(0).max(12).default(0),
+  // Outlook-style repeat: weekdays (0 = Sunday ... 6 = Saturday) and how many weeks.
+  days: z.array(z.number().int().min(0).max(6)).max(7).default([]),
+  weeks: z.number().int().min(1).max(26).default(1),
 });
 const LogBody = z.object({
   completed: z.boolean(),
@@ -42,6 +44,22 @@ const LogBody = z.object({
     )
     .max(400),
 });
+
+/** Every date the repeat produces: the chosen weekdays, for `weeks` weeks, starting on `start`. */
+export function occurrences(start: string, days: number[], weeks: number): string[] {
+  if (days.length === 0) return [start];
+  const s = new Date(`${start}T12:00:00Z`);
+  const sunday = addDays(start, -s.getUTCDay()); // the week (Sunday first) that holds the start date
+  const picked = [...new Set(days)].sort();
+  const out: string[] = [];
+  for (let w = 0; w < weeks; w++) {
+    for (const d of picked) {
+      const date = addDays(sunday, w * 7 + d);
+      if (date >= start) out.push(date);
+    }
+  }
+  return out;
+}
 
 function validDate(date: string): boolean {
   const d = new Date(`${date}T12:00:00Z`);
@@ -152,7 +170,7 @@ export function trainingRoutes(db: DB) {
     if (!from.success || !to.success) return res.status(400).json({ error: "invalid_request" });
     const rows = db
       .prepare(
-        `SELECT s.id, s.date, s.workout_id, w.name, s.created_by FROM scheduled s JOIN workouts w ON w.id = s.workout_id
+        `SELECT s.id, s.date, s.workout_id, w.name, s.created_by, s.series_id FROM scheduled s JOIN workouts w ON w.id = s.workout_id
          WHERE s.date BETWEEN ? AND ? ORDER BY s.date, s.id`,
       )
       .all(from.data, to.data) as Record<string, any>[];
@@ -163,7 +181,7 @@ export function trainingRoutes(db: DB) {
     );
     res.json(
       rows.map((s) => ({
-        id: s.id, date: s.date, workoutId: s.workout_id, name: s.name, createdBy: s.created_by,
+        id: s.id, date: s.date, workoutId: s.workout_id, name: s.name, createdBy: s.created_by, seriesId: s.series_id,
         assignees: (assignees.all(s.id) as Record<string, any>[]).map((a) => ({ userId: a.user_id, completed: !!a.completed, started: !!a.started })),
       })),
     );
@@ -177,16 +195,21 @@ export function trainingRoutes(db: DB) {
     const valid = new Set((db.prepare("SELECT id FROM users WHERE disabled = 0").all() as { id: number }[]).map((u) => u.id));
     const people = [...new Set(p.data.assignees)];
     if (!people.every((id) => valid.has(id))) return res.status(400).json({ error: "invalid_assignee" });
+    if (!validDate(p.data.date)) return res.status(400).json({ error: "invalid_request" });
+    const dates = occurrences(p.data.date, p.data.days, p.data.weeks);
+    if (dates.length === 0) return res.status(400).json({ error: "no_dates", message: "Those days don't include any date from the start day on." });
     const ids = tx(db, () => {
       const out: number[] = [];
-      for (let i = 0; i <= p.data.repeatWeeks; i++) {
+      for (const date of dates) {
         const info = db
           .prepare("INSERT INTO scheduled (workout_id, date, created_by, created_at) VALUES (?, ?, ?, ?)")
-          .run(p.data.workoutId, addDays(p.data.date, i * 7), req.user!.id, now());
+          .run(p.data.workoutId, date, req.user!.id, now());
         const sid = Number(info.lastInsertRowid);
         for (const uid of people) db.prepare("INSERT INTO scheduled_assignees (scheduled_id, user_id) VALUES (?, ?)").run(sid, uid);
         out.push(sid);
       }
+      // More than one date makes a series, named after its first occurrence.
+      if (out.length > 1) db.prepare(`UPDATE scheduled SET series_id = ? WHERE id IN (${out.map(() => "?").join(",")})`).run(out[0], ...out);
       return out;
     });
     res.status(201).json({ ids });
@@ -248,8 +271,16 @@ export function trainingRoutes(db: DB) {
     if (others && req.user!.role !== "admin") {
       return res.status(409).json({ error: "has_logs", message: "Someone else already logged this workout." });
     }
+    if (req.query.scope === "series" && s.series_id) {
+      // Cancel the series: every occurrence from this one on that nobody has logged.
+      // Logged ones stay, so history and metrics are kept.
+      const info = db
+        .prepare("DELETE FROM scheduled WHERE series_id = ? AND date >= ? AND id NOT IN (SELECT scheduled_id FROM logs)")
+        .run(s.series_id, s.date);
+      return res.json({ ok: true, removed: Number(info.changes) });
+    }
     db.prepare("DELETE FROM scheduled WHERE id = ?").run(s.id);
-    res.json({ ok: true });
+    res.json({ ok: true, removed: 1 });
   });
 
   // ---- Scheduled workout detail + logs -----------------------------------
@@ -267,8 +298,14 @@ export function trainingRoutes(db: DB) {
         (e) => ({ exerciseId: e.exercise_id, setNumber: e.set_number, weight: e.weight, reps: e.reps, minutes: e.minutes, distance: e.distance }),
       ),
     }));
+    const seriesLeft = s.series_id
+      ? (db
+          .prepare("SELECT COUNT(*) AS n FROM scheduled WHERE series_id = ? AND date >= ? AND id NOT IN (SELECT scheduled_id FROM logs)")
+          .get(s.series_id, s.date) as { n: number }).n
+      : 0;
     res.json({
       id: s.id, date: s.date, workoutId: s.workout_id, name: s.name, description: s.description, createdBy: s.created_by,
+      seriesId: s.series_id, seriesLeft,
       assignees, exercises: exercisesFor(s.workout_id), logs,
     });
   });
