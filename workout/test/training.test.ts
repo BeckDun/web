@@ -24,7 +24,7 @@ test("create, schedule, log and see metrics for both people", async () => {
     ],
   });
   assert.equal(w.status, 201);
-  const sch = await beckett.req("POST", "/api/schedule", { workoutId: w.json.id, date: "2026-12-28", assignees: [bId, aId], repeatWeeks: 1 });
+  const sch = await beckett.req("POST", "/api/schedule", { workoutId: w.json.id, date: "2026-12-28", assignees: [bId, aId], days: [1], weeks: 2 });
   assert.equal(sch.status, 201);
   assert.equal(sch.json.ids.length, 2);
   const sid = sch.json.ids[0];
@@ -129,4 +129,35 @@ test("the other person can be added to or taken off a scheduled workout", async 
 
   // Nobody left isn't allowed.
   assert.equal((await alex.req("PUT", `/api/schedule/${sid}/assignees`, { assignees: [] })).status, 400);
+});
+
+test("repeat on chosen weekdays for a number of weeks, then cancel one or the whole series", async () => {
+  const w = await beckett.req("POST", "/api/workouts", { name: "MWF", exercises: [{ name: "Bike", kind: "cardio" }] });
+  // Starts Wednesday 2027-03-03; Mon/Wed/Fri for 3 weeks. Monday Mar 1 is before the start, so it's skipped.
+  const sch = await beckett.req("POST", "/api/schedule", { workoutId: w.json.id, date: "2027-03-03", assignees: [bId], days: [1, 3, 5], weeks: 3 });
+  assert.equal(sch.status, 201);
+  const list = await beckett.req("GET", "/api/schedule?from=2027-03-01&to=2027-03-31");
+  const mine = list.json.filter((s: any) => s.workoutId === w.json.id);
+  assert.deepEqual(mine.map((s: any) => s.date), ["2027-03-03", "2027-03-05", "2027-03-08", "2027-03-10", "2027-03-12", "2027-03-15", "2027-03-17", "2027-03-19"]);
+  assert.ok(mine.every((s: any) => s.seriesId === mine[0].id));
+
+  // Cancel just one occurrence.
+  assert.equal((await beckett.req("DELETE", `/api/schedule/${mine[1].id}`)).json.removed, 1);
+
+  // Log the Mar 10 one, then cancel the series from Mar 8 on: the logged one stays, Mar 3 (before) stays.
+  await beckett.req("PUT", `/api/schedule/${mine[3].id}/log`, { completed: true, entries: [] });
+  const detail = await beckett.req("GET", `/api/schedule/${mine[2].id}`);
+  assert.equal(detail.json.seriesLeft, 5); // Mar 8, 12, 15, 17, 19 (Mar 10 is logged)
+  const del = await beckett.req("DELETE", `/api/schedule/${mine[2].id}?scope=series`);
+  assert.equal(del.json.removed, 5);
+  const after = (await beckett.req("GET", "/api/schedule?from=2027-03-01&to=2027-03-31")).json.filter((s: any) => s.workoutId === w.json.id);
+  assert.deepEqual(after.map((s: any) => s.date), ["2027-03-03", "2027-03-10"]);
+
+  // A member who didn't schedule it can't cancel the series.
+  const sch2 = await beckett.req("POST", "/api/schedule", { workoutId: w.json.id, date: "2027-04-05", assignees: [bId, aId], days: [1], weeks: 2 });
+  assert.equal((await alex.req("DELETE", `/api/schedule/${sch2.json.ids[0]}?scope=series`)).status, 403);
+
+  // Limits: at most 26 weeks, valid weekdays only.
+  assert.equal((await beckett.req("POST", "/api/schedule", { workoutId: w.json.id, date: "2027-04-05", assignees: [bId], days: [1], weeks: 27 })).status, 400);
+  assert.equal((await beckett.req("POST", "/api/schedule", { workoutId: w.json.id, date: "2027-04-05", assignees: [bId], days: [7], weeks: 1 })).status, 400);
 });

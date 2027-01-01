@@ -3,13 +3,13 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { api, ApiError, type Exercise } from "../lib/api";
 import { useAuth, usePerson } from "../lib/auth";
 import { fmt, niceDate, today } from "../lib/format";
-import { Alert, Button, Card, Dot, Input, TextArea } from "../components/ui";
+import { Alert, Button, Card, Dot, Input, Modal, TextArea } from "../components/ui";
 import { target } from "./Workouts";
 
 interface Entry { exerciseId: number; setNumber: number; weight?: number | null; reps?: number | null; minutes?: number | null; distance?: number | null }
 interface Log { userId: number; completed: boolean; notes: string; updatedAt: number; entries: Entry[] }
 interface Detail {
-  id: number; date: string; name: string; description: string; createdBy: number | null;
+  id: number; date: string; name: string; description: string; createdBy: number | null; seriesId: number | null; seriesLeft: number;
   assignees: number[]; exercises: (Exercise & { id: number })[]; logs: Log[];
 }
 
@@ -26,6 +26,7 @@ export default function Session() {
   const [notes, setNotes] = useState("");
   const [msg, setMsg] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
   const [moveDate, setMoveDate] = useState("");
+  const [askCancel, setAskCancel] = useState(false);
 
   const load = useCallback(async () => {
     const det = await api<Detail>("GET", `/schedule/${id}`);
@@ -102,10 +103,10 @@ export default function Session() {
     }
   }
 
-  async function remove() {
-    if (!confirm("Remove this workout from the calendar?")) return;
+  async function remove(scope: "one" | "series") {
+    setAskCancel(false);
     try {
-      await api("DELETE", `/schedule/${d!.id}`);
+      await api("DELETE", `/schedule/${d!.id}${scope === "series" ? "?scope=series" : ""}`);
       nav("/calendar");
     } catch (e) {
       setMsg({ tone: "error", text: e instanceof ApiError ? e.message : "Couldn't remove it." });
@@ -168,7 +169,7 @@ export default function Session() {
               <Button variant="ghost" onClick={move} disabled={!moveDate || moveDate < today()}>Move</Button>
             </>
           )}
-          {canDelete && <Button variant="danger" onClick={remove}>Remove from calendar</Button>}
+          {canDelete && <Button variant="danger" onClick={() => setAskCancel(true)}>Cancel workout</Button>}
         </div>
       </div>
 
@@ -280,6 +281,41 @@ export default function Session() {
           })}
         </div>
       </div>
+      {askCancel && (
+        <Modal title="Cancel this workout?" onClose={() => setAskCancel(false)}>
+          <div className="space-y-3">
+            {d.seriesId && d.seriesLeft > 1 ? (
+              <>
+                <p className="text-sm text-soft">This workout repeats. Workouts someone has already logged always stay on the calendar.</p>
+                <button
+                  type="button"
+                  onClick={() => remove("one")}
+                  className="w-full rounded-xl border border-line px-4 py-3 text-left transition hover:border-neutral-500"
+                >
+                  <div className="text-sm font-medium">Just this one</div>
+                  <div className="text-xs text-muted">{niceDate(d.date, { weekday: "long", month: "long", day: "numeric" })}</div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => remove("series")}
+                  className="w-full rounded-xl border border-red-900/70 px-4 py-3 text-left transition hover:bg-red-950/40"
+                >
+                  <div className="text-sm font-medium text-red-400">The whole series</div>
+                  <div className="text-xs text-muted">This one and the {d.seriesLeft - 1} after it that nobody has logged</div>
+                </button>
+              </>
+            ) : (
+              <>
+                <p className="text-sm text-soft">It comes off the calendar for everyone on it.</p>
+                <div className="flex justify-end gap-2">
+                  <Button variant="ghost" onClick={() => setAskCancel(false)}>Keep it</Button>
+                  <Button variant="danger" onClick={() => remove("one")}>Cancel workout</Button>
+                </div>
+              </>
+            )}
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }

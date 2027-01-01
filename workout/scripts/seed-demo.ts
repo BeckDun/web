@@ -87,6 +87,12 @@ for (let d = new Date(start); d <= end; d.setUTCDate(d.getUTCDate() + 1)) {
   }
 }
 
+// Make each workout's upcoming dates a weekly series, so cancelling shows both choices.
+for (const id of Object.values(wid)) {
+  const first = db.prepare("SELECT MIN(id) AS id FROM scheduled WHERE workout_id = ? AND date > ?").get(id, todayIso) as { id: number | null };
+  if (first.id) db.prepare("UPDATE scheduled SET series_id = ? WHERE workout_id = ? AND date > ?").run(first.id, id, todayIso);
+}
+
 // A few security-log entries so the admin page isn't empty.
 const ev = db.prepare("INSERT INTO audit_events (at, user_id, username, event, ip, detail) VALUES (?, ?, ?, ?, ?, ?)");
 ev.run(t - 9 * 86_400_000, A, "demo_admin", "user_created", "203.0.113.10", "demo_partner");

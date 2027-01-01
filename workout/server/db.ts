@@ -119,6 +119,7 @@ export function openDb(path: string): DB {
   const db = new DatabaseSync(path);
   db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000; PRAGMA secure_delete = ON;");
   db.exec(SCHEMA);
+  migrate(db);
   if (path !== ":memory:") {
     // Only the service user may read the database (it holds password hashes).
     for (const f of [path, `${path}-wal`, `${path}-shm`]) {
@@ -126,6 +127,13 @@ export function openDb(path: string): DB {
     }
   }
   return db;
+}
+
+/** Small, additive schema changes for databases created by earlier versions. */
+function migrate(db: DB) {
+  const cols = (db.prepare("PRAGMA table_info(scheduled)").all() as { name: string }[]).map((c) => c.name);
+  if (!cols.includes("series_id")) db.exec("ALTER TABLE scheduled ADD COLUMN series_id INTEGER");
+  db.exec("CREATE INDEX IF NOT EXISTS scheduled_series ON scheduled(series_id)");
 }
 
 export function tx<T>(db: DB, fn: () => T): T {
